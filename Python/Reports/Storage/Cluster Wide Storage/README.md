@@ -81,7 +81,7 @@ To send it on a schedule, run the script from Windows Task Scheduler or cron.
 | `-mcm`, `--mcm` | Connect through Helios/MCM |
 | `-m`, `--mfacode` | MFA code |
 | `-e`, `--emailmfacode` | Send the MFA code by email |
-| `-c`, `--clustername` | Helios cluster(s) to report on (optional, default is all connected clusters) |
+| `-c`, `--clustername` | Helios cluster(s) to report on (optional, default is all connected clusters). `-c all` also means all connected clusters |
 | `-cl`, `--clusters` | Text file of cluster names, one per line (optional) |
 
 ### Report Options
@@ -92,7 +92,7 @@ To send it on a schedule, run the script from Windows Task Scheduler or cron.
 | `-starttime`, `--starttime` | Start of the report range (optional, default is 7 days before the end time). Formats: `YYYY-MM-DD`, `YYYY-MM-DD HH:MM`, `MM/DD/YYYY`, `MM/DD/YYYY HH:MM` (local time) |
 | `-endtime`, `--endtime` | End of the report range (optional, default is now). A date with no time means the end of that day |
 | `-outputpath`, `--outputpath` | Folder for the output files (default: `./Results`) |
-| `-csv`, `--csv` | Also write summary and daily CSV files |
+| `-csv`, `--csv` | Also write a CSV file. With more than one cluster it has one row per cluster (most recent consumption); with a single cluster it has one row per day for the range |
 | `-s`, `--show` | Open the HTML report in the default web browser when finished |
 
 ### Email Options
@@ -112,7 +112,9 @@ Sending requires `-smtp`, `-f` and at least one `-t`.
 ## Output
 
 * `cluster_wide_storage_report-<date>.html` - one section per cluster showing capacity (raw / minimum usable), storage used, storage reduction, daily growth rate, utilization ratio, date to exceed 80% utilization, a storage used chart, and a daily table
-* `cluster_wide_storage_report_summary-<date>.csv` and `cluster_wide_storage_report_daily-<date>.csv` - only with `-csv`
+* `cluster_wide_storage_report-<date>.csv` - only with `-csv`. The format depends on how many clusters were reported on:
+  * More than one cluster: one row per cluster with the most recent values - capacity (raw / minimum usable, TiB), used %, average daily growth (GiB), date to exceed 80% utilization, and the latest logical usage (GiB), physical usage (GiB) and data reduction ratio
+  * One cluster: one row per day for the whole range with logical usage (GiB), physical usage (GiB) and data reduction ratio
 
 ## Notes
 

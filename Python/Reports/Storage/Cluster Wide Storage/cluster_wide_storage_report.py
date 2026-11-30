@@ -113,6 +113,10 @@ def gatherList(param=None, filename=None, name='items', required=True):
 # get list of clusters
 clusternames = gatherList(clustername, clusterlist, name='clusters', required=False)
 
+# -c all means all clusters connected to Helios (same as leaving -c off)
+if len(clusternames) == 1 and clusternames[0].lower() == 'all':
+    clusternames = []
+
 
 # parse a user supplied date/time into a local datetime
 # date only values (no time) are treated as start of day, or end of day when isEnd=True
@@ -218,8 +222,7 @@ if apiconnected() is False:
 if not os.path.exists(outputpath):
     os.makedirs(outputpath)
 htmlfile = os.path.join(outputpath, 'cluster_wide_storage_report-%s.html' % dateString)
-dailyfile = os.path.join(outputpath, 'cluster_wide_storage_report_daily-%s.csv' % dateString)
-summaryfile = os.path.join(outputpath, 'cluster_wide_storage_report_summary-%s.csv' % dateString)
+csvfile = os.path.join(outputpath, 'cluster_wide_storage_report-%s.csv' % dateString)
 
 summaryrows = []    # one dict per cluster
 dailyrows = {}      # cluster name -> list of (date, logical bytes, physical bytes, ratio)
@@ -437,27 +440,28 @@ f.write(htmltext)
 f.close()
 
 # optional csv output
+#   more than one cluster: one row per cluster with the most recent consumption
+#   a single cluster: one row per day for the whole range
 if writecsv:
-    daily = codecs.open(dailyfile, 'w', 'utf-8')
-    daily.write('Cluster,Date,Logical Usage (GiB),Physical Usage (GiB),Data Reduction Ratio\n')
-    for cname in dailyrows:
-        for d, l, p, ratio in dailyrows[cname]:
-            daily.write('%s,%s,%s,%s,%s\n' % (cname, d.strftime('%Y-%m-%d'), toGiB(l) if l != '' else '', toGiB(p) if p != '' else '', ratio))
-    daily.close()
-    summary = codecs.open(summaryfile, 'w', 'utf-8')
-    summary.write('Cluster,Start,End,Physical Capacity (TiB),Min Usable Physical Capacity (TiB),Used %,Avg Daily Growth (GiB),Date to Exceed 80% Utilization,Latest Logical Usage (GiB),Latest Physical Usage (GiB),Latest Data Reduction Ratio\n')
-    for r in summaryrows:
-        summary.write('%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' % (
-            r['cluster'], startdt.strftime('%Y-%m-%d %H:%M'), enddt.strftime('%Y-%m-%d %H:%M'), toTiB(r['capacity']), toTiB(r['minusable']),
-            r['usedpct'], toGiB(r['growth']), r['exceedcsv'], toGiB(r['logical']) if r['logical'] != '' else '',
-            toGiB(r['physical']) if r['physical'] != '' else '', r['ratio']))
-    summary.close()
+    csvout = codecs.open(csvfile, 'w', 'utf-8')
+    if len(summaryrows) > 1:
+        csvout.write('Cluster,Start,End,Physical Capacity (TiB),Min Usable Physical Capacity (TiB),Used %,Avg Daily Growth (GiB),Date to Exceed 80% Utilization,Latest Logical Usage (GiB),Latest Physical Usage (GiB),Latest Data Reduction Ratio\n')
+        for r in summaryrows:
+            csvout.write('%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' % (
+                r['cluster'], startdt.strftime('%Y-%m-%d %H:%M'), enddt.strftime('%Y-%m-%d %H:%M'), toTiB(r['capacity']), toTiB(r['minusable']),
+                r['usedpct'], toGiB(r['growth']), r['exceedcsv'], toGiB(r['logical']) if r['logical'] != '' else '',
+                toGiB(r['physical']) if r['physical'] != '' else '', r['ratio']))
+    else:
+        csvout.write('Cluster,Date,Logical Usage (GiB),Physical Usage (GiB),Data Reduction Ratio\n')
+        for cname in dailyrows:
+            for d, l, p, ratio in dailyrows[cname]:
+                csvout.write('%s,%s,%s,%s,%s\n' % (cname, d.strftime('%Y-%m-%d'), toGiB(l) if l != '' else '', toGiB(p) if p != '' else '', ratio))
+    csvout.close()
 
 print('\nOutput written to:')
 print('    %s' % htmlfile)
 if writecsv:
-    print('    %s' % summaryfile)
-    print('    %s' % dailyfile)
+    print('    %s' % csvfile)
 
 # open the html report in the default web browser
 if show:
