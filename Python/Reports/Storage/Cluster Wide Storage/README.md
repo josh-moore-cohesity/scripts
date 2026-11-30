@@ -22,6 +22,14 @@ The script calls `GET /irisservices/api/v1/reports/cluster/storage?startTimeMsec
 
 ### Direct to a Cluster
 
+Last 7 days (the range is calculated for you):
+
+```
+python cluster_wide_storage_report.py -v mycluster -u myuser -d mydomain.net -db 7
+```
+
+Specific start and end dates:
+
 ```
 python cluster_wide_storage_report.py -v mycluster -u myuser -d mydomain.net -starttime 2026-11-23 -endtime 2026-11-30
 ```
@@ -31,13 +39,21 @@ python cluster_wide_storage_report.py -v mycluster -u myuser -d mydomain.net -st
 All clusters connected to Helios:
 
 ```
-python cluster_wide_storage_report.py -i -starttime 2026-11-23 -endtime 2026-11-30
+python cluster_wide_storage_report.py -i -db 7
 ```
 
 Specific clusters:
 
 ```
-python cluster_wide_storage_report.py -i -c cluster1 cluster2 -starttime 2026-11-23 -endtime 2026-11-30
+python cluster_wide_storage_report.py -i -c cluster1 cluster2 -db 7
+```
+
+### Open the Report in a Browser
+
+Add `-s` to open the finished HTML report in your default web browser:
+
+```
+python cluster_wide_storage_report.py -v mycluster -u myuser -db 7 -s
 ```
 
 ### Email the Report
@@ -45,7 +61,7 @@ python cluster_wide_storage_report.py -i -c cluster1 cluster2 -starttime 2026-11
 The HTML report is sent as the body of the email, with the chart as an inline image:
 
 ```
-python cluster_wide_storage_report.py -v mycluster -u myuser -s smtp.mydomain.net -f reports@mydomain.net -t you@mydomain.net -t team@mydomain.net
+python cluster_wide_storage_report.py -v mycluster -u myuser -db 7 -smtp smtp.mydomain.net -f reports@mydomain.net -t you@mydomain.net -t team@mydomain.net
 ```
 
 To send it on a schedule, run the script from Windows Task Scheduler or cron.
@@ -72,18 +88,20 @@ To send it on a schedule, run the script from Windows Task Scheduler or cron.
 
 | Flag | Description |
 |---|---|
+| `-db`, `--dayback` | Number of days back to report on (optional). The start is midnight that many days ago and the end is the end of today, so `-db 7` gives the same 7-day range as the cluster UI. When specified, `-starttime` and `-endtime` are ignored |
 | `-starttime`, `--starttime` | Start of the report range (optional, default is 7 days before the end time). Formats: `YYYY-MM-DD`, `YYYY-MM-DD HH:MM`, `MM/DD/YYYY`, `MM/DD/YYYY HH:MM` (local time) |
 | `-endtime`, `--endtime` | End of the report range (optional, default is now). A date with no time means the end of that day |
 | `-outputpath`, `--outputpath` | Folder for the output files (default: `./Results`) |
 | `-csv`, `--csv` | Also write summary and daily CSV files |
+| `-s`, `--show` | Open the HTML report in the default web browser when finished |
 
 ### Email Options
 
-Sending requires `-s`, `-f` and at least one `-t`.
+Sending requires `-smtp`, `-f` and at least one `-t`.
 
 | Flag | Description |
 |---|---|
-| `-s`, `--smtpserver` | SMTP server |
+| `-smtp`, `--smtpserver` | SMTP server |
 | `-sp`, `--smtpport` | SMTP port (default: 25) |
 | `-f`, `--sendfrom` | Sender email address |
 | `-t`, `--sendto` | Recipient. Repeat the flag or use commas for several |

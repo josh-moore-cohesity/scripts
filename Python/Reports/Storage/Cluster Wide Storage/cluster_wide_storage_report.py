@@ -20,8 +20,10 @@ import codecs
 import io
 import math
 import os
+import pathlib
 import html
 import smtplib
+import webbrowser
 from email.mime.text import MIMEText
 from email.mime.image import MIMEImage
 from email.mime.multipart import MIMEMultipart
@@ -42,9 +44,11 @@ parser.add_argument('-m', '--mfacode', type=str, default=None)
 parser.add_argument('-e', '--emailmfacode', action='store_true')
 parser.add_argument('-starttime', '--starttime', type=str, default=None)
 parser.add_argument('-endtime', '--endtime', type=str, default=None)
+parser.add_argument('-db', '--dayback', type=int, default=None)
 parser.add_argument('-outputpath', '--outputpath', type=str, default='./Results')
 parser.add_argument('-csv', '--csv', action='store_true')
-parser.add_argument('-s', '--smtpserver', type=str, default=None)
+parser.add_argument('-s', '--show', action='store_true')
+parser.add_argument('-smtp', '--smtpserver', type=str, default=None)
 parser.add_argument('-sp', '--smtpport', type=int, default=25)
 parser.add_argument('-t', '--sendto', action='append', type=str, default=None)
 parser.add_argument('-f', '--sendfrom', type=str, default=None)
@@ -67,8 +71,10 @@ mfacode = args.mfacode
 emailmfacode = args.emailmfacode
 starttime = args.starttime
 endtime = args.endtime
+dayback = args.dayback
 outputpath = args.outputpath
 writecsv = args.csv
+show = args.show
 smtpserver = args.smtpserver
 smtpport = args.smtpport
 sendto = args.sendto
@@ -159,7 +165,7 @@ def fmtBytes(b, decimals=1):
 sendemail = False
 if smtpserver is not None or sendto is not None or sendfrom is not None:
     if smtpserver is None or sendto is None or sendfrom is None:
-        print('to send email, -s/--smtpserver, -t/--sendto and -f/--sendfrom are all required')
+        print('to send email, -smtp/--smtpserver, -t/--sendto and -f/--sendfrom are all required')
         exit(1)
     # allow comma separated recipients as well as repeated -t
     sendto = [r.strip() for item in sendto for r in item.split(',') if r.strip() != '']
@@ -167,14 +173,24 @@ if smtpserver is not None or sendto is not None or sendfrom is not None:
 
 # time range (defaults to the last 7 days)
 now = datetime.now()
-if endtime is not None:
-    enddt = parseTime(endtime, isEnd=True)
+if dayback is not None:
+    # -db: end of today and start of the day dayback days ago (same range the cluster UI requests)
+    if dayback < 1:
+        print('-db/--dayback must be 1 or greater')
+        exit(1)
+    if starttime is not None or endtime is not None:
+        print('-db/--dayback specified: ignoring -starttime and -endtime')
+    enddt = now.replace(hour=23, minute=59, second=59, microsecond=999000)
+    startdt = (now - timedelta(days=dayback)).replace(hour=0, minute=0, second=0, microsecond=0)
 else:
-    enddt = now
-if starttime is not None:
-    startdt = parseTime(starttime)
-else:
-    startdt = (enddt - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
+    if endtime is not None:
+        enddt = parseTime(endtime, isEnd=True)
+    else:
+        enddt = now
+    if starttime is not None:
+        startdt = parseTime(starttime)
+    else:
+        startdt = (enddt - timedelta(days=7)).replace(hour=0, minute=0, second=0, microsecond=0)
 
 if startdt >= enddt:
     print('-starttime must be earlier than -endtime')
@@ -442,6 +458,10 @@ print('    %s' % htmlfile)
 if writecsv:
     print('    %s' % summaryfile)
     print('    %s' % dailyfile)
+
+# open the html report in the default web browser
+if show:
+    webbrowser.open(pathlib.Path(htmlfile).resolve().as_uri())
 
 # email the report with the html as the message body (chart sent as an inline image)
 if sendemail:
