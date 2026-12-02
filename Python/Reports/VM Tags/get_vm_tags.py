@@ -42,18 +42,20 @@ parser.add_argument(
     help='Write a CSV. No file name needed (auto-named vm_tags_<date>.csv); a name may optionally be given'
 )
 parser.add_argument(
-    '-o', '--object',
+    '-vm', '--vmname', '-o', '--object',
+    dest='object',
     nargs='+',
     type=str,
     default=None,
-    help='Only report on these VM(s). Each VM is found via Helios global search to identify its '
-         'cluster and vCenter, then tags are read from that vCenter source'
+    help='Only report on these VM(s) (one or more names). Each VM is found via Helios global search '
+         'to identify its cluster and vCenter, then tags are read from that vCenter source'
 )
 parser.add_argument(
-    '-ol', '--objectlist',
+    '-vl', '--vmlist', '-ol', '--objectlist',
+    dest='objectlist',
     type=str,
     default=None,
-    help='Text file with one VM name per line (same as -o)'
+    help='Text file with one VM name per line (can be combined with -vm)'
 )
 parser.add_argument(
     '--pgs',
@@ -724,15 +726,14 @@ def find_object_targets(names, wanted_vcenter=None, wanted_clusters=None):
                     continue
                 if wanted_vcenter and vcname.lower() != wanted_vcenter.lower():
                     continue
-                # the same vCenter is registered on several clusters: only query it once
-                # (via the first cluster that reported it)
+                # The same vCenter can show up on several clusters (replicas / other copies of the VM),
+                # and it is not necessarily registered on all of them. Keep every candidate cluster;
+                # the main loop stops at the first one where the vCenter tree is actually found.
                 key = vcname.lower()
-                if key not in wanted:
-                    wanted[key] = set()
+                wanted.setdefault(key, set()).add(nm.lower())
+                if (cname, vcname) not in targets:
                     targets.append((cname, vcname))
-                if nm.lower() not in wanted[key]:
-                    print("  %s -> vCenter %s (using cluster %s)" % (nm, vcname, next(c for c, v in targets if v.lower() == key)))
-                wanted[key].add(nm.lower())
+                    print("  %s -> vCenter %s via cluster %s" % (nm, vcname, cname))
                 located = True
         if not located:
             print("  %s: no usable cluster/vCenter found" % nm)
@@ -745,7 +746,8 @@ if objectnames:
     if not targets:
         print('None of the specified VMs could be located')
         exit(1)
-    print('Checking %d vCenter(s): %s' % (len(targets), ', '.join(v for _, v in targets)))
+    uniq_vc = sorted(set(v for _, v in targets), key=str.lower)
+    print('Checking %d vCenter(s): %s' % (len(uniq_vc), ', '.join(uniq_vc)))
 elif discover:
     targets = discover_vcenter_targets(vcenter_name, clusternames)
     if not targets:
@@ -818,7 +820,11 @@ def get_vcenter_tree(vcenter):
 
 all_records = []
 
+done_vcenters = set()  # object mode: vCenters already read from an earlier candidate cluster
+
 for thiscluster, vcenter_name in targets:
+    if objectnames and vcenter_name.lower() in done_vcenters:
+        continue
     heliosCluster(thiscluster)
     print('%s (vCenter: %s)' % (thiscluster, vcenter_name))
     if LAST_API_ERROR() != 'OK':
@@ -844,6 +850,9 @@ for thiscluster, vcenter_name in targets:
     if not vcenter_root:
         print(f"  vCenter '{vcenter_name}' not found under VMware protection sources on {thiscluster}")
         continue
+
+    # tree found: no need to try the vCenter's other candidate clusters (object mode)
+    done_vcenters.add(vcenter_name.lower())
 
     # Build maps from the subtree under this vCenter
     nodes_by_id = {}
@@ -925,7 +934,7 @@ for thiscluster, vcenter_name in targets:
             'protection_groups': vm_to_pgs.get(vm_id, [])
         })
 
-    # Optional object filter: keep only the VMs that were requested with -o / -ol
+    # Optional VM filter: keep only the VMs that were requested with -vm / -vl
     if objectnames:
         want = object_wanted.get(vcenter_name.lower(), set())
         records = [r for r in records if r['name'].lower() in want]
@@ -954,7 +963,7 @@ if not all_records:
     exit(0)
 
 if vcenter_name_arg or objectnames:
-    # -s or -o/-ol given: show on screen; only write a CSV if -of was also given
+    # -s or -vm/-vl given: show on screen; only write a CSV if -of was also given
     print()
     print_table(all_records)
     if output_base is None:
