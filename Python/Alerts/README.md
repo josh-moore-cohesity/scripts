@@ -86,6 +86,7 @@ All filters are optional and are combined (an alert must match every filter that
 * Without `-r` the script is read-only. With `-r` it resolves every alert in the list it just printed, with no confirmation prompt.
 * Only the first 1000 alerts returned by each cluster are considered (`maxAlerts=1000`). Run the script again to pick up the rest.
 * Alerts that are already resolved are always excluded.
+* If no alerts match the filters on a cluster, nothing is sent to the resolution API, even when `-r` is supplied.
 * The cluster list is required even when connecting directly to a cluster with `-v`. In that case no cluster is selected: the alert query simply runs against the connected cluster once for each name listed, so give a single dummy name.
 * When connecting through Helios or MCM the script exits if it cannot select one of the named clusters.
 * The script has no `-i` flag. Use `-k` to authenticate with an API key.

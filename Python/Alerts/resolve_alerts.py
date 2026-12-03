@@ -107,7 +107,7 @@ for cluster in clusternames:
     for alert in alerts:
         print('%s\t%s\t%s' % (alert['alertType'], alert['severity'], alert['alertDocument']['alertDescription']))
 
-    if resolution is not None:
+    if resolution is not None and len(alertIds) > 0:
         alertResolution = {
             "alertIdList": alertIds,
             "resolutionDetails": {
