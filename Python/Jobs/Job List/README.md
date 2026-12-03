@@ -106,7 +106,7 @@ Output is written to `pg_summary-<date>.csv` (date as `YYYY-MM-DD`) in the curre
 * Only active protection groups are listed (`isActive=True`, which excludes replica groups). The query asks the cluster not to use cached data.
 * `Total Objects` is the group's `numProtectedObjects` value, or `NA` when the cluster does not return one.
 * `AutoProtect Objects` is only filled in for VMware groups, and is the number of entries in the group's `vmwareParams.objects` list (the objects selected in the group, such as VMs, folders or tags). Rows for other environments have no value in that column and are one column shorter.
-* `Start Time` is the hour and minute of the group's configured start time, shown as `HH:MM:SS`.
+* `Start Time` is the hour and minute of the group's configured start time, shown as `HH:MM:SS`, or `NA` when the group has no start time.
 * With `-c all` the script lists the clusters from Helios (`cluster-mgmt/info`). A cluster that is not connected to Helios is printed and written to the CSV as `<cluster>,Disconnected From Helios`. `-c all` therefore only works through Helios or MCM.
 * `-c` and `-cl` are required even when connecting directly to a cluster. The names are only used to switch clusters in Helios or MCM.
 * The script has no MFA options. Use an API key (`-i`) if the account requires MFA.

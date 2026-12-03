@@ -119,8 +119,11 @@ for cluster in clusternames:
         jobs = [j for j in jobs if jobname.lower() in j['name'].lower() ]
 
     for job in jobs:
-        starttime = job['startTime']
-        starttimeobject = time(hour=starttime['hour'], minute=starttime['minute'])
+        starttime = job.get('startTime')
+        if starttime and 'hour' in starttime and 'minute' in starttime:
+            starttimeobject = time(hour=starttime['hour'], minute=starttime['minute'])
+        else:
+            starttimeobject = 'NA'
         paused = job['isPaused']
         if 'numProtectedObjects' not in job:
             job['numProtectedObjects'] = "NA"
