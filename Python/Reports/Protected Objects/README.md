@@ -60,8 +60,8 @@ python protectedObjects.py -v mycluster -u myuser -d mydomain -c mycluster
 | -p, --password | Password or API key (optional, will prompt if omitted) |
 | -np, --noprompt | Do not prompt for a password (optional) |
 | -mcm, --mcm | Connect through Helios (optional). Helios mode is also used automatically when `-v` is helios.cohesity.com |
-| -m, --mfacode | MFA code (optional). See Notes |
-| -e, --emailmfacode | Email an MFA code (optional). See Notes |
+| -m, --mfacode | MFA code (optional) |
+| -e, --emailmfacode | Email an MFA code (optional) |
 
 ### Cluster selection
 
@@ -111,14 +111,13 @@ Data lock settings in the policy are appended to the retention text as `: datalo
 
 * Only active protection groups are reported. Paused groups are included, and the Job Paused column shows `True`.
 * Objects are taken from the last 7 runs of each protection group. An object that does not appear in those runs, or whose runs have no local snapshot information, is not in the report. A group with no runs produces no rows.
-* Protection groups whose policy cannot be found are skipped.
+* Protection groups whose policy cannot be found are skipped. A protection group with no environment parameters is still reported, with Indexed shown as `N/A` and Direct Archive as `False`.
 * Last Backup is the start time of the newest log backup run among the last 7 runs if there is one, otherwise the newest run of any type. For groups with log backups it is therefore the last log backup, not the last full or incremental backup.
 * Last Status and Last Run Type come from the newest of the 7 runs that contains the object.
 * The Parent column is looked up from the object's source ID, first among the objects of the same group and then among the top-level protection sources. If it is not found, the object's own name is shown.
 * Object, group and policy names are written to the CSV without quoting, so a name that contains a comma will shift the columns.
 * When not connecting through Helios, `-c` is still required because the script insists on at least one cluster name. The name is not used to select a cluster, and if several are given the same cluster is reported once for each, writing the same file again.
 * When connecting through Helios, the script stops with an error if a cluster cannot be selected, and clusters after it are not processed.
-* `-m` and `-e` are accepted but are not passed to the authentication call, so MFA codes given on the command line have no effect.
 
 ## Download
 
