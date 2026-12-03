@@ -92,7 +92,7 @@ Two files are written to the current directory, and the script prints each scan 
 | Threat Category | Threat category |
 | Severity | Severity |
 
-If the affected files cannot be retrieved for a run, one row per scanned object is written instead, with the text `No Files Found` (only the scan name, start time and object name are filled in).
+If the affected files cannot be retrieved for a run, one row per scanned object is written instead, with the text `No Files Found` in the `File Path` column (only the scan name, start time and object name are filled in, and the remaining columns are left empty).
 
 ## Parameters
 
@@ -107,8 +107,8 @@ If the affected files cannot be retrieved for a run, one row per scanned object 
 | -i, --useApiKey | (optional) Use an API key for authentication |
 | -pwd, --password | (optional) Password or API key (will be prompted for, or read from the stored password, if omitted) |
 | -np, --noprompt | (optional) Do not prompt for a password (use for scheduled runs) |
-| -m, --mfacode | (optional) MFA code (see Notes) |
-| -e, --emailmfacode | (optional) Send the MFA code by email (see Notes) |
+| -m, --mfacode | (optional) MFA code |
+| -e, --emailmfacode | (optional) Send the MFA code by email (note that `-e` is the email MFA option here, not an entity filter) |
 
 ### Date Range
 
@@ -125,8 +125,6 @@ If the affected files cannot be retrieved for a run, one row per scanned object 
 * The `OS` column is intentionally left blank.
 * The files are written to the current directory, and file paths containing commas are not quoted, so those rows can split across columns when opened in a spreadsheet.
 * The script does not page through the scan list (the runs request uses a page size of 100), so very large environments may return incomplete results.
-* `-m` and `-e` (email MFA code) are accepted on the command line but the script does not pass them to the authentication call, so MFA codes are not used. Use an API key (`-i`) or the interactive prompt instead. Note that `-e` here is the email MFA option (it is not an entity filter).
-* The detail file header contains a leading space in ` File Hash`, and the summary file headers contain leading spaces in ` Duration` and ` Threats`.
 
 ## Download
 

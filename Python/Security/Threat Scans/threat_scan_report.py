@@ -48,7 +48,7 @@ now = datetime.now()
 dateString = now.strftime("%Y-%m-%d")
 
 # authenticate
-apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt))
+apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt), mfaCode=mfacode, emailMfaCode=emailmfacode)
 
 # exit if not authenticated
 if apiconnected() is False:
@@ -77,14 +77,14 @@ scanstats = scans['stats']
 #Scan Detail Outfile
 outfile = 'threat_scans-details-%s.csv' % dateString
 f = codecs.open(outfile, 'w')
-f.write('Scan Name,Start Time,Object,File Path, File Hash,Snapshot Date,Threat Family,Threat Category,Severity\n')
+f.write('Scan Name,Start Time,Object,File Path,File Hash,Snapshot Date,Threat Family,Threat Category,Severity\n')
 report = []
 summaryreport = []
 
 #Summary Outfile
 summaryfile = 'threat_scans_summary-%s.csv' % dateString
 sf = codecs.open(summaryfile, 'w')
-sf.write ('Scan Name,Start Time,End Time, Duration,Cluster,Scanned,Total,Scan Method,OS,ScanId,RunId,Threat Feed, Threats,Unique Files,Error\n')
+sf.write ('Scan Name,Start Time,End Time,Duration,Cluster,Scanned,Total,Scan Method,OS,ScanId,RunId,Threat Feed,Threats,Unique Files,Error\n')
 
 for scan in scandetails:
     scanname = scan['name']
@@ -159,7 +159,7 @@ for scan in scandetails:
             objects = scan['objects']
             for object in objects:
                 objectname = object['object']['name']
-                report.append(str('%s,%s,%s,No Files Found') % (scanname,scanstarttime,objectname))
+                report.append(str('%s,%s,%s,No Files Found,,,,,') % (scanname,scanstarttime,objectname))
             continue
 
 for item in report:
