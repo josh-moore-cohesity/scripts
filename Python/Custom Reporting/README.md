@@ -70,8 +70,8 @@ Both scripts take the same parameters.
 | -pwd, --password | Password or API key (will prompt if omitted and not using -np) |
 | -np, --noprompt | Do not prompt for a password |
 | -mcm, --mcm | Connect through MCM |
-| -m, --mfacode | MFA code (accepted, but not passed to the login, see Notes) |
-| -e, --emailmfacode | Send the MFA code by email (accepted, but not passed to the login, see Notes) |
+| -m, --mfacode | MFA code for authentication |
+| -e, --emailmfacode | Send the MFA code by email |
 
 ### Cluster Selection
 
@@ -87,7 +87,6 @@ At least one cluster must be given with `-c` or `-cl`, otherwise the script prin
 * `get_cohesity_postgres_details.py` writes the Postgres default user name and password for each cluster to `postgres-<date>.csv` in clear text. Protect the file and delete it when you are finished with it.
 * The output file of `get_cohesity_postgres_details.py` is created (and an existing file for the same date overwritten) before authentication, so a failed run can leave an empty file behind.
 * `all` is only recognized as the first cluster name given, and requires a Helios connection.
-* The `-m` and `-e` MFA flags are accepted by both scripts but are not passed to the login call, so they have no effect. Use an API key (`-i`).
 * `allow_reporting_db_firewall.py` only changes the `Reporting database` profile, and only when its action is not already `allow`. The script does not check the result of the update, and prints nothing if a cluster has no `Reporting database` profile.
 * `get_cohesity_postgres_details.py` uses the first Postgres entry returned by each cluster.
 * The cluster list is required even when connecting directly to a cluster with `-v`. In that case no cluster is selected and the script simply repeats the same query once per name listed.
