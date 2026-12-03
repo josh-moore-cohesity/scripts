@@ -38,10 +38,9 @@ python audit_api_keys.py -i -daysback 30
 
 ### What the output looks like
 
-The script first prints the start time it is searching from (in microseconds since the epoch) and the number of events found, then one line per event, and finally the name of the CSV file:
+The script first prints the number of events found, then one line per event, and finally the name of the CSV file:
 
 ```
-1765000000000000
 2
 user1,create,mykey,ApiKey,2026-11-20 09:15:42
 user2,delete,otherkey,ApiKey,2026-11-25 14:02:10
@@ -64,8 +63,8 @@ The CSV file `apikey_audit-YYYY-MM-DD.csv` (today's date) is written to the curr
 | -p, --password | Password or API key (optional, will prompt if omitted) |
 | -np, --noprompt | Do not prompt for a password (optional) |
 | -mcm, --mcm | Connect through MCM (optional) |
-| -m, --mfacode | Accepted but not used, see Notes |
-| -e, --emailmfacode | Accepted but not used, see Notes |
+| -m, --mfacode | MFA code for authentication (optional) |
+| -e, --emailmfacode | Send an MFA code via email (optional) |
 
 ### Report
 
@@ -76,11 +75,9 @@ The CSV file `apikey_audit-YYYY-MM-DD.csv` (today's date) is written to the curr
 ## Notes
 
 * **Helios audit log.** The script reads `audit-logs` from the Helios v2 API, so it needs to authenticate to Helios (the default endpoint). It does not query an individual cluster.
-* **MFA flags are not used.** `-m` and `-e` are accepted on the command line but are not passed to the authentication call, so MFA codes are not sent. Use an API key (`-i`) if your Helios user requires MFA.
 * **Event limit.** The audit log request asks for at most 10000 events (`count=10000`). A busier environment or a longer `-daysback` could be truncated.
 * **Output location.** The CSV file is written to the current working directory and is overwritten if you run the script again on the same day. Values are written as-is without CSV quoting, so a key name containing a comma would shift the columns.
 * **Time zone.** Event times in the output and CSV are shown in the local time zone of the machine running the script.
-* The first line of console output (the start time in microseconds) is a leftover debug print and can be ignored.
 
 ## Download
 

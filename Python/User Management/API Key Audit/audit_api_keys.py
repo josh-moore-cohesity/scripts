@@ -38,7 +38,7 @@ daysback = args.daysback
 # authentication =========================================================
 
 # authenticate
-apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt))
+apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt), mfaCode=mfacode, emailMfaCode=emailmfacode)
 
 # exit if not authenticated
 if apiconnected() is False:
@@ -53,7 +53,6 @@ datetimestring = now.strftime("%m/%d/%Y %I:%M %p")
 dateString = now.strftime("%Y-%m-%d")
 
 daysBackUsecs = timeAgo(daysback, 'days')
-print(daysBackUsecs)
 
 # Define outfile
 outfile = 'apikey_audit-%s.csv' % dateString
