@@ -137,7 +137,7 @@ for user in usernames:
                 print("Adding %s for %s" % (cluster, idpuser['name']))
                 idpuser['clusters'].append('%s:%s' % (newclusterid, newclusterincid))
 
-            if action == "add" and ('%s:%s' % (newclusterid, newclusterincid)) in idpuser['clusters']:
+            elif action == "add" and ('%s:%s' % (newclusterid, newclusterincid)) in idpuser['clusters']:
                 print("%s already has access to %s" % (idpuser['name'], cluster))
                 continue
     
@@ -153,7 +153,6 @@ for user in usernames:
                     continue
                 print("Removing %s from %s" % (cluster, idpuser['name']))
                 idpuser['clusters'].remove('%s:%s' % (newclusterid, newclusterincid))    
-                print(idpuser['clusters'])
 
     #API Call to update User
     api('put', 'idps/principals/%s' % usersid, idpuser, mcmv2=True)

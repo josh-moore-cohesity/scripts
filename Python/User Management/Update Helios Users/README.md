@@ -98,7 +98,6 @@ Each file has one entry per line. Blank lines are ignored. Files can be combined
 * **Removing from an all-cluster user.** If a user currently has all-cluster access and you remove one cluster, the user is converted to an explicit list of every cluster currently registered in Helios, minus the cluster you removed. Clusters registered later will no longer be included automatically.
 * **Adding to an all-cluster user.** A user who already has all-cluster access is skipped for `-a add` (`already has all cluster access`).
 * **Matching.** Cluster names are matched without regard to case. User names must match the Helios SSO user name exactly, including case. Users not found are listed at the end of the run.
-* **Output messages.** When a cluster is added, the script prints `Adding <cluster> ...` and then also prints `<user> already has access to <cluster>`. The second message is cosmetic. `-a remove` also prints the user's raw cluster ID list after each removal.
 * **Updates are written for every found user.** For `add` and `remove`, the user record is sent to Helios with a PUT for each user found, even when no change was needed.
 * Removing the last remaining cluster from a user leaves an empty cluster list; this case has not been verified against Helios.
 * Query output lists only clusters that are currently registered in Helios.
