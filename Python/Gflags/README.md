@@ -198,8 +198,9 @@ If neither `-n` nor `-i` is used, the script only queries. If both are given, `-
 
 * Only gflags whose reason does not start with `Auto` or `Maybe` are listed and saved to the CSV.
 * In `gflags.py` the single letter `-e` means "effective now"; the email MFA code flag is `-em`. In `featureflags.py` there is no email MFA flag, and the clear flag is `-x` (in `gflags.py`, `-x` restarts services and the clear flag is `-clear`).
-* When `-clear` is used together with `-i` in `gflags.py`, the imported flags are cleared instead of set.
-* `-x` in `gflags.py` restarts the services of the flags that were set or cleared by that run (the service name without its leading `k`, lowercased). As written, the restart request builds its cluster ID from the cluster name and appears to fail with a Python error before the restart is sent; verify on a test cluster before relying on `-x`, and restart services manually if needed.
+* In `gflags.py`, `-clear` only applies to the single flag given with `-s`/`-n`/`-r`. It is ignored when `-i` is used, so imported flags are always set.
+* `-x` in `gflags.py` restarts the services of the flags that were set or cleared by that run (the service name without its leading `k`, lowercased), using the cluster ID of each cluster. Flags imported for the `nexus` service are not restarted; the script prints `Cant restart services: nexus` instead.
+* If a cluster cannot be selected through Helios, `gflags.py` adds a `<cluster>,Disconnected From Helios` row to the output, and skips that cluster. If a cluster does not return its info or its gflags, a `<cluster>,Server API Error` row is added instead.
 * When several clusters are given to `gflags.py` (not `-c all`), a `gflags-<cluster>.csv` file is created for each, but the rows for all of the clusters are written only to the file of the last cluster in the list; the other files contain just the header line. Use `-c all`, or run the script once per cluster, to keep results separate.
 * The cluster list is required by `gflags.py` even when connecting directly to a cluster with `-v`. In that case no cluster is selected and the script repeats the same operation once per name listed, so give a single name.
 * `gflags.py` pauses one second after each flag change.

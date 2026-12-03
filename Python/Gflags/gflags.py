@@ -51,6 +51,7 @@ effectivenow = args.effectivenow
 importfile = args.importfile
 clear = args.clear
 restartservices = args.restartservices
+clearflag = clear and importfile is None  # -clear is ignored when importing
 
 # gather server list
 def gatherList(param=None, filename=None, name='items', required=True):
@@ -134,8 +135,7 @@ for cluster in clusterlist:
         heliosCluster(cluster)
 
     if LAST_API_ERROR() != 'OK':
-        f.write('%s,Disconnected From Helios' % cluster)
-        f.close()
+        report.append('%s,Disconnected From Helios' % cluster)
         print('\nGflags saved to %s\n' % exportfile)
         continue
     
@@ -148,7 +148,7 @@ for cluster in clusterlist:
     
     def setGflag(servicename, flagname, reason, flagvalue=None):
 
-        if clear is True:
+        if clearflag is True:
             print('Clearing %s: %s' % (servicename, flagname))
             gflag = {
                 'serviceName': servicename,
@@ -184,7 +184,7 @@ for cluster in clusterlist:
     servicescantrestart = []
 
     # set a flag
-    if flagvalue is not None or clear is True:
+    if flagvalue is not None or clearflag is True:
         if servicename is None or flagname is None or reason is None:
             print('-servicename, -flagname, -flagvalue and -reason are all required to set a gflag')
             exit()
@@ -203,7 +203,7 @@ for cluster in clusterlist:
             importflagvalue = importflagvalue.replace(';;', ',')
             print(importservicename,importflagname,importflagvalue,importreason)
             setGflag(servicename=importservicename, flagname=importflagname, flagvalue=importflagvalue, reason=importreason)
-            if importservicename.lower() != 'nexus':
+            if importservicename.lower() not in ('nexus', 'knexus'):
                 servicestorestart.append(importservicename[1:].lower())
             else:
                 servicescantrestart.append(importservicename[1:].lower())
@@ -211,6 +211,10 @@ for cluster in clusterlist:
 
     # get currrent flags
     flags = api('get', '/clusters/gflag')
+    if flags == None:
+        print("API Error On Cluster")
+        report.append('%s,Server API Error' % cluster)
+        continue
     print('\nCurrent GFlags:')
 
     for service in flags:
@@ -232,7 +236,7 @@ for cluster in clusterlist:
     if restartservices is True:
         print('\nRestarting required services...\n')
         restartParams = {
-            "clusterId": cluster['id'],
+            "clusterId": localcluster['id'],
             "services": list(set(servicestorestart))
         }
         response = api('post', '/nexus/cluster/restart', restartParams)
