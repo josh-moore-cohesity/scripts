@@ -83,9 +83,9 @@ The report is written to `agent-summary-<yyyy-mm-dd>.csv` in the current directo
 | Cluster Version | Cluster software version |
 | Agent Version | Version of the Cohesity Agent on the host |
 | Upgradability | Whether the agent can be upgraded |
-| Certficate Issuer | Issuer of the agent certificate (spelled this way in the script's header row) |
+| Certificate Issuer | Issuer of the agent certificate |
 | Certificate Status | Status of the agent certificate |
-| Certificate Expiry | Expiry date and time of the agent certificate |
+| Certificate Expiry | Expiry date and time of the agent certificate (blank if the agent reports none) |
 | Port | Agent port |
 
 Clusters that cannot be reported on get a short row with the cluster name followed by a message:
@@ -102,7 +102,6 @@ Clusters that cannot be reported on get a short row with the cluster name follow
 * `all` is only recognized when it is the first cluster name given (for example `-c all`, or the first line of a cluster file). Placed after another name it is treated as a cluster called `all`.
 * With `-c all` the cluster list is read from Helios, so the script must be connected to Helios. Named clusters are also selected through Helios.
 * If a named cluster cannot be selected (for example a wrong name), the script prints the cluster name and moves on to the next one without adding a row to the report.
-* The column headings are written exactly as the script defines them, including the spelling "Certficate Issuer" and a leading space before "Health".
 * Values are written to the CSV without quoting.
 
 ## Download

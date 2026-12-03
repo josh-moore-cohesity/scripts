@@ -69,7 +69,7 @@ if apiconnected() is False:
 
 outfile = 'agent-summary-%s.csv' % dateString
 f = codecs.open(outfile, 'w')
-f.write('Cluster Name,Host,OS Type, Health,Cluster Version,Agent Version,Upgradability,Certficate Issuer,Certificate Status,Certificate Expiry,Port\n')
+f.write('Cluster Name,Host,OS Type,Health,Cluster Version,Agent Version,Upgradability,Certificate Issuer,Certificate Status,Certificate Expiry,Port\n')
 report = []
 
 #get cluster list if clusters is set to all
@@ -123,7 +123,11 @@ for clustername in clusterlist:
         upgradability = agent.get('upgradability')
         certissuer = agent.get('certificateIssuer')
         certstatus = agent.get('certificateStatus')
-        certexpiry = usecsToDateTime(agent.get('certificateExpiryTimeUsecs'))
+        certexpiryusecs = agent.get('certificateExpiryTimeUsecs')
+        if certexpiryusecs is not None:
+            certexpiry = usecsToDateTime(certexpiryusecs)
+        else:
+            certexpiry = ''
         agentport = agent.get('agentPort')
         report.append(str('%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s') % (clustername,hostip,ostype,health,clusterversion,agentversion,upgradability,certissuer,certstatus,certexpiry,agentport))
 
