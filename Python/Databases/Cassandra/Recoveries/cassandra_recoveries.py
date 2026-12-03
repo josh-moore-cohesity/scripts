@@ -68,7 +68,7 @@ if (mcm or vip.lower() == 'helios.cohesity.com') and clusternames is None:
     exit(1)
 
 # authenticate
-apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt))
+apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt), mfaCode=mfacode, emailMfaCode=emailmfacode)
 
 # exit if not authenticated
 if apiconnected() is False:
@@ -114,7 +114,7 @@ for cluster in clusternames:
     recoveries = recoveries['recoveries']
     if status != 'All':
         recoveries = [r for r in recoveries if '%s' % status in r['status']]
-    if recoveries == None:
+    if not recoveries:
         print('No Cassandra recovery found in last %s days' % daysback)
         continue
     for recovery in recoveries:
@@ -143,6 +143,7 @@ for cluster in clusternames:
         progressmonitor = progressmonitor['resultGroupVec'][0]['taskVec'][0]
         percentcomplete = progressmonitor['progress']['percentFinished']
         pulselog = progressmonitor['progress']['eventVec']
+        last_map_entry = ''
         for entry in reversed(pulselog):
             if "map" in entry['eventMsg']:
                 last_map_entry = entry['eventMsg']

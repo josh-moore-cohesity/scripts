@@ -105,7 +105,7 @@ recoverParams = {
         "recoverCassandraParams": {
             "overwrite": False,
             "concurrency": concurrency,
-            "bandwidthMBPS": None,
+            "bandwidthMBPS": bandwidth,
             "snapshots": [],
             "recoverTo": None,
             "suffix": None
@@ -170,16 +170,20 @@ if recoverdate:
         exit(1)
 else:
     snapshots = sorted(allSnapshots, key=lambda snap: snap['snapshotTimestampUsecs'], reverse=True)
+    if len(snapshots) == 0:
+        print("No snapshots available for %s/%s" % (sourceserver, objectname))
+        exit(1)
     snapshot = snapshots[0]
     snapshotId = snapshot['objectSnapshotid']
-    recoverParams['cassandraParams']['recoverCassandraParams']['snapshots'].append({
-        "snapshotId": snapshotId,
-        "objects": [
-            {
-                "objectName": objectname
-            }
-        ]
-    })
+
+recoverParams['cassandraParams']['recoverCassandraParams']['snapshots'].append({
+    "snapshotId": snapshotId,
+    "objects": [
+        {
+            "objectName": objectname
+        }
+    ]
+})
 
 if newname is not None:
     recoverParams['cassandraParams']['recoverCassandraParams']['snapshots'][0]['objects'][0]['renameTo'] = newname
@@ -207,7 +211,7 @@ if wait is True:
     if status == 'Failed':
         if 'messages' in recoveryTask and len(recoveryTask['messages']) > 0:
             print(recoveryTask['messages'][0])
-    if status == 'Succeedded':
+    if status == 'Succeeded':
         exit(0)
     else:
         exit(1)
