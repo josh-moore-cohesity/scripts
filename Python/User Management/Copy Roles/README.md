@@ -60,7 +60,7 @@ creating role Role One
 role Role Two already exists
 ```
 
-With `-o`, a role that already exists is reported as `updating role <name>` instead of `role <name> already exists`.
+With `-o`, a role that already exists is reported as `updating role <name>` instead of `role <name> already exists`. If the delete or the re-create fails on the target, the script prints an `ERROR:` line naming the role and exits with status 1.
 
 ## Parameters
 
@@ -94,7 +94,7 @@ With `-o`, a role that already exists is reported as `updating role <name>` inst
 * **What is changed.** Only the target cluster is changed. On the target, each custom role that does not exist is created. With `-o`, a role that already exists is deleted and then created again from the source definition. Nothing is changed on the source cluster.
 * **Only custom roles are copied.** Roles are matched by their label, case-insensitively. If you name a built-in role it is silently skipped, with no message. At least one role must be given with `-n` or `-l`, otherwise the script prints `No Roles selected to copy` and exits.
 * **Role names are validated first.** If any requested role is not found on the source cluster, the script prints `roles not found: ...` and exits before making any change to the target.
-* **Overwrite is delete then create.** With `-o` the existing role is deleted and a new one is posted as two separate calls, and the script does not check the result of either. If the second call fails, the role is left missing on the target. Consider the effect on users that hold the role before overwriting.
+* **Overwrite is delete then create.** With `-o` the existing role is deleted and a new one is posted as two separate calls. The script checks both results: if the delete fails it prints `ERROR: failed to delete existing role <name> ...` and exits, leaving the role as it was; if the re-create fails it prints `ERROR: failed to re-create role <name> ... role is now missing` and exits with the role missing on the target, and any remaining roles are not processed. Consider the effect on users that hold the role before overwriting.
 * **Helios only.** Cluster selection uses Helios, so both clusters must be connected to Helios. The script has no `-u`, `-d` or `-p` flags, so it authenticates as the default user (`helios`, domain `local`) and prompts for the password or API key unless a stored one exists (see `pyhesity.py`).
 * **Password flags are not used.** `-spwd` and `-tpwd` are accepted but never read.
 

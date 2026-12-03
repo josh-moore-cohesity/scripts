@@ -93,7 +93,13 @@ for customrole in sorted(customroles, key=lambda c: c['label'].lower()):
         if overwrite is True:
             print('updating role %s' % customrole['label'])
             deleterole = api('delete', 'roles', {'names': [existingrole[0]['name']]})
+            if deleterole is None or (isinstance(deleterole, dict) and 'error' in deleterole):
+                print('ERROR: failed to delete existing role %s on target cluster, role not updated' % customrole['label'])
+                exit(1)
             newrole = api('post', 'roles', customrole)
+            if newrole is None or (isinstance(newrole, dict) and 'error' in newrole):
+                print('ERROR: failed to re-create role %s on target cluster after deleting it, role is now missing' % customrole['label'])
+                exit(1)
         else:
             print('role %s already exists' % customrole['label'])
     else:
