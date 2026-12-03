@@ -39,7 +39,7 @@ python cassandra_excludes_report.py -v helios.cohesity.com -i -cl clusterlist.tx
 
 ### Output
 
-The report is written to `cassanda_pg_excludes-<date>.csv` (the spelling "cassanda" is how the script names the file) in the current directory, with the following columns:
+The report is written to `cassandra_pg_excludes-<date>.csv` in the current directory, with the following columns:
 
 | Column | Description |
 | --- | --- |
@@ -48,7 +48,7 @@ The report is written to `cassanda_pg_excludes-<date>.csv` (the spelling "cassan
 | Custom Source Name | Custom name of the protection group's registered Cassandra source |
 | Primary Host | Primary host of the Cassandra cluster (from the registered source) |
 | Selected DC | The first selected data center of the protection group, or `All` if none is selected |
-| Exclude Type | `Keyspace` or `Table` |
+| Exclude Type | `Keyspace` or `Table` (`Unknown` for any other exclusion type) |
 | Exclude Name | Name of the excluded keyspace or table |
 
 A protection group with no exclusion information at all is listed once with `NA` in the Exclude Type and Exclude Name columns. Rows are sorted within each protection group.
@@ -66,8 +66,8 @@ A protection group with no exclusion information at all is listed once with `NA`
 | -p, --password | Password or API key (will prompt if omitted and not using -np) |
 | -np, --noprompt | Do not prompt for a password |
 | -mcm, --mcm | Connect through MCM |
-| -m, --mfacode | MFA code (accepted, but not passed to authentication by this script) |
-| -e, --emailmfacode | Send the MFA code by email (accepted, but not passed to authentication by this script) |
+| -m, --mfacode | MFA code for authentication |
+| -e, --emailmfacode | Send the MFA code by email |
 
 ### Cluster Selection
 
@@ -80,8 +80,7 @@ A protection group with no exclusion information at all is listed once with `NA`
 
 * At least one cluster must be given with `-c` or `-cl`. The script exits with `no clusters specified` otherwise.
 * The cluster is selected with `heliosCluster()` only when `-mcm` is used or the vip is `helios.cohesity.com`. If you connect directly to a cluster, the cluster names given are not used to switch clusters, so list only that one cluster.
-* The `-m` and `-e` MFA parameters are defined but are not passed to the authentication call in this script, so MFA is not applied through them.
-* Only the first entity of each exclusion entry is read, and only exclusion types 1 (Keyspace) and 2 (Table) are named. The script does not handle other exclusion types.
+* Only the first entity of each exclusion entry is read, and only exclusion types 1 (Keyspace) and 2 (Table) are named; any other type is labeled `Unknown`.
 * A protection group that has an `excludeSources` list that is present but empty produces no row, whereas a group with no `excludeSources` field at all is listed with `NA`.
 * Paused protection groups are included in the report.
 * The output file is created in the current directory and overwritten if it already exists for the same date.

@@ -58,7 +58,7 @@ clusternames = gatherList(clustername, clusterlist, name='clusters', required=Tr
 # outfile
 now = datetime.now()
 dateString = now.strftime("%Y-%m-%d")
-outfile = 'cassanda_pg_excludes-%s.csv' % dateString
+outfile = 'cassandra_pg_excludes-%s.csv' % dateString
 f = codecs.open(outfile, 'w')
 f.write('Cluster,PG Name,Custom Source Name,Primary Host,Selected DC,Exclude Type,Exclude Name\n')
 report = []
@@ -70,7 +70,7 @@ if (mcm or vip.lower() == 'helios.cohesity.com') and clusternames is None:
     exit(1)
 
 # authenticate
-apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt))
+apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt), mfaCode=mfacode, emailMfaCode=emailmfacode)
 
 # exit if not authenticated
 if apiconnected() is False:
@@ -126,6 +126,7 @@ for cluster in clusternames:
                 entity = (e['entities'][0])
                 cassandraexcludeentity = entity['cassandraEntity']
                 type = cassandraexcludeentity['type']
+                excludetype = "Unknown"
                 if type == 1:
                     excludetype = "Keyspace"
                 if type == 2:
@@ -140,5 +141,5 @@ for cluster in clusternames:
         for item in sorted(pgexcludes):
             f.write('%s\n' % item)
 
-    f.close
-    print('\nOutput saved to %s\n' % outfile)
+f.close()
+print('\nOutput saved to %s\n' % outfile)
