@@ -145,7 +145,7 @@ for cluster in clusternames:
             if overwrite is True:
                 deletekey = api('delete', 'users/%s/apiKeys/%s' % (sid, keys[0]['id']))
             else:
-                print('api key already exists for %s' % username)
+                print('api key already exists for %s' % newusername)
                 exit(1)
 
         params = {

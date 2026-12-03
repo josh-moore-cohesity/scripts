@@ -131,7 +131,7 @@ User user1 already exists...
 * **No MFA options for the admin login.** There are no `-m` or `-e` (email MFA) flags in this script; `-e` is the new user's email address. Use an API key (`-i`) if your administrative user requires MFA.
 * **Role lookup.** The role is looked up on each cluster where the user is created. If it is not found, the script prints `Role <name> not found` and exits, so clusters later in the list are not processed.
 * **New user password.** If `-newpass` is not given, the prompt appears once and the same password is reused for any later clusters.
-* **API key already exists.** Without `-o`, an existing key with the same name stops the script with the message `api key already exists for <admin username>` (the name shown is the administrative user, not the new user), and remaining clusters are not processed.
+* **API key already exists.** Without `-o`, an existing key with the same name stops the script with the message `api key already exists for <new username>`, and remaining clusters are not processed.
 * **Stored API keys.** With `-s`, the key is saved with `pyhesity` under the endpoint you connected to (`-v`), not under each cluster, and under the new user's name with domain local. When several clusters are processed through Helios, each key overwrites the previous stored entry.
 * **API keys are shown in clear text.** Without `-s`, the generated key is printed to the console, so be careful where the output is logged.
 * `-newpass` on the command line may be recorded in your shell history. Prefer the prompt where that matters.
