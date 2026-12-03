@@ -57,7 +57,7 @@ An existing file with the same name is overwritten. The columns are:
 
 `Object,Cluster,Protection Group,Backup Type,Policy,Retention`
 
-With `-showsnaps`, the columns `Total Snapshots,Oldest Snapshot, Newest Snapshot` are added. The retention value is the duration and unit of the policy's regular backup retention (for example `30 Days`). Objects with no protection group are written as `<object>,No Backup Found`. A line stating when the report was run is appended at the end of the file.
+With `-showsnaps`, the columns `Total Snapshots,Oldest Snapshot,Newest Snapshot` are added (an object with no snapshots shows `0` and `NA` for the dates). The retention value is the duration and unit of the policy's regular backup retention (for example `30 Days`). Objects with no protection group are written as `<object>,No Backup Found`. A line stating when the report was run is appended at the end of the file.
 
 ## Notes
 

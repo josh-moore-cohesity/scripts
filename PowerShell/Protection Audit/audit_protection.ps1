@@ -60,7 +60,7 @@ $outfile = $(Join-Path -Path $PSScriptRoot -ChildPath "audit-protection-$dateStr
 #Create or Clear Output File and add header row
 if($showsnaps){
 
-"Object,Cluster,Protection Group,Backup Type,Policy,Retention,Total Snapshots,Oldest Snapshot, Newest Snapshot" | Out-File $outfile
+"Object,Cluster,Protection Group,Backup Type,Policy,Retention,Total Snapshots,Oldest Snapshot,Newest Snapshot" | Out-File $outfile
 
 }
 else{
@@ -107,8 +107,15 @@ heliosCluster $clustername
 $snapshots = api get -v2 data-protect/objects/$objectid/snapshots?runTypes=kRegular`&orrunTypes=kFull
 $snapshots = $snapshots.snapshots
 $snapcount = $snapshots.Count
+if($snapcount -gt 0){
 $latestsnap = usecsToDate $snapshots.runStartTimeUsecs[-1]
 $oldestsnap = usecsToDate $snapshots.runStartTimeUsecs[0]
+}
+else{
+$snapcount = 0
+$latestsnap = "NA"
+$oldestsnap = "NA"
+}
 
 #Get Protectiong Group Info
 if($primarybackupinfo.protectionGroups.count -gt 1){
