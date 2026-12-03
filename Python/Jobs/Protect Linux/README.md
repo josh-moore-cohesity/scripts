@@ -126,7 +126,7 @@ These apply only when the protection group is being created. They are ignored wh
 * An exclude path is attached to the include path that contains it (the longest matching include). If no include path matches, the exclude is applied to every include path. With `-a`, excludes are attached to `$ALL_LOCAL_DRIVES`.
 * Servers are matched by their registered name (case-insensitive, exact). A server that is not found, or that is a Windows host, is reported as `is not a registered Linux/AIX/Solaris server` and skipped; the remaining servers are still processed. Use `protectWindows.py` for Windows hosts.
 * When creating a group, indexing (if `-ei` is used) uses a fixed set of include (`/`) and exclude paths (including `/var`, `/usr`, `/sys`, `/proc`, `/lib`, `/opt/splunk` and several Windows system folders). These cannot be changed with this script.
-* If every server in a new group is skipped, the script still submits the (empty) group to the cluster. Check the output for the `is not a registered` messages.
+* If none of the listed servers are found and the group has no servers, the script prints `nothing protected` and exits with an error without creating or changing the group.
 * The script does not print a success message after the group is created or updated. Verify the result in the Cohesity UI.
 * Servers are protected as a file-based physical group (`kPhysical`, `kFile`).
 

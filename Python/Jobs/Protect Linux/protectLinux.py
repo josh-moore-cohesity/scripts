@@ -371,6 +371,10 @@ for servername in servernames:
         if newObject is True:
             job['physicalParams']['fileProtectionTypeParams']['objects'].append(thisobject)
 
+if len(job['physicalParams']['fileProtectionTypeParams']['objects']) == 0:
+    print('nothing protected')
+    exit(1)
+
 #update job
 if newJob is True:
     result = api('post', 'data-protect/protection-groups', job, v=2)
