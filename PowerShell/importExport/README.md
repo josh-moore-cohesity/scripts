@@ -53,7 +53,7 @@ Warning: this code is provided on a best effort basis and is not in any way offi
 | `-password` | (optional) will use cached password/key or will be prompted |
 | `-noPrompt` | (optional) do not prompt for password |
 | `-mfaCode` | (optional) TOTP MFA code |
-| `-emailMfaCode` | (optional) send MFA code via email (declared by the script but not passed to the authentication call) |
+| `-emailMfaCode` | (optional) send MFA code via email |
 | `-mcm` | (optional) connect through Helios/MCM |
 
 ## Cluster Selection and Output Parameters
