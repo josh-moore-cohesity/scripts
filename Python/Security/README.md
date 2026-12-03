@@ -94,8 +94,8 @@ Matching incidences are printed to the screen (tab separated) and saved to `anom
 | -i, --useApiKey | (optional) Use an API key for authentication |
 | -pwd, --password | (optional) Password or API key (will be prompted for, or read from the stored password, if omitted) |
 | -np, --noprompt | (optional) Do not prompt for a password (use for scheduled runs) |
-| -m, --mfacode | (optional) MFA code (see Notes) |
-| -emfa, --emailmfacode | (optional) Send the MFA code by email (see Notes) |
+| -m, --mfacode | (optional) MFA code |
+| -emfa, --emailmfacode | (optional) Send the MFA code by email |
 
 ### Filters
 
@@ -116,12 +116,11 @@ Matching incidences are printed to the screen (tab separated) and saved to `anom
 ## Notes
 
 * **Changes are made only with `-r`.** With `-r`, every incidence in the list is set to the alert state `Resolved` through the Helios alert service. There is no confirmation prompt, and the script does not check the result of each resolve call. Run once without `-r` and review the list (and the CSV) first.
-* The script always prints "Closing the above N incidences if -r was specified", even when `-r` was not used. Nothing is closed unless `-r` is present.
+* The message "Closing the above N incidences" is printed only when `-r` is used.
 * Only incidences from the last 365 days are retrieved, and the script uses a single request (it does not page through results), so very large result sets may be truncated by the API.
 * `-e` is an exact (not partial) match on the entity name, ignoring case. If no incidence matches the entity the script prints `<entity> not found` and exits.
 * `-s` matches strength less than or equal to the value given, and `-o` matches incidences at least that many days old.
 * The output file is created as soon as the script starts, before the arguments are validated, so an empty `anomalies-<date>.csv` can be left behind if the script exits early.
-* `-m` and `-emfa` are accepted on the command line but the script does not pass them to the authentication call, so MFA codes are not used. Use an API key (`-i`) or the interactive prompt instead.
 * If no incidences match the criteria, the script prints `No incidences matched criteria` and exits with code 1.
 
 ## See Also

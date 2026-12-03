@@ -59,7 +59,7 @@ if olderthan is None and strength is None:
 
 
 # authenticate
-apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt))
+apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt), mfaCode=mfacode, emailMfaCode=emailmfacode)
 
 # exit if not authenticated
 if apiconnected() is False:
@@ -109,7 +109,8 @@ for i in incidences:
     print('%s \t%s\t%s\t%s\t%s\t%s\n' % (i['antiRansomwareDetails']['entityName'].lower(),i['antiRansomwareDetails']['clusterName'], i['antiRansomwareDetails']['sourceName'], datestamp, i['antiRansomwareDetails']['anomalyStrength'], i['id']))
     report.append(str('%s,%s,%s,%s,%s,%s' % (i['antiRansomwareDetails']['entityName'].lower(),i['antiRansomwareDetails']['clusterName'], i['antiRansomwareDetails']['sourceName'], datestamp, i['antiRansomwareDetails']['anomalyStrength'], i['id'])))
 
-print("Closing the above %s incidences if -r was specified\n" % totaltoclose)
+if resolve:
+    print("Closing the above %s incidences\n" % totaltoclose)
 
 #Set Resoultion State
 resolution = {
