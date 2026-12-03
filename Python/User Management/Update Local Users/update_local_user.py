@@ -18,7 +18,7 @@ parser.add_argument('-cl', '--clusters', type=str, default=None)
 parser.add_argument('-n', '--existingusername', nargs='+', type=str, default=None)   # user name for local user
 parser.add_argument('-nl', '--existingusernamelist', type=str, default=None)   # user name for local user
 parser.add_argument('-e', '--emailaddress', type=str)  # email address for local user
-parser.add_argument('-np', '--newpassword', action='store_true')  # password for local user
+parser.add_argument('-newpass', '--newpassword', action='store_true')  # password for local user
 parser.add_argument('-m', '--moniker', type=str, default='key')  # API key name suffix
 parser.add_argument('-r', '--role', type=str)    # Cohesity role to grant
 parser.add_argument('-g', '--generateApiKey', action='store_true')    # generate new API key
@@ -138,7 +138,7 @@ for cluster in clusternames:
             users = [user for user in api('get', 'users') if user['username'].lower() == existinguser.lower() and user['domain'].lower() == 'local']
 
         # generate API Key
-        if generateApiKey:
+        if generateApiKey and len(users) > 0:
             sid = users[0]['sid']
 
             keys = [key for key in api('get', 'usersApiKeys') if key['name'].lower() == '%s-%s' % (existinguser.lower(), moniker.lower())]
@@ -146,7 +146,7 @@ for cluster in clusternames:
                 if overwrite is True:
                     deletekey = api('delete', 'users/%s/apiKeys/%s' % (sid, keys[0]['id']))
                 else:
-                    print('api key already exists for %s' % username)
+                    print('api key already exists for %s' % existinguser)
                     exit(1)
 
             params = {

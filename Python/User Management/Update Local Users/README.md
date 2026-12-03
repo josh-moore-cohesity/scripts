@@ -16,10 +16,6 @@ Warning: this code is provided on a best effort basis and is not in any way offi
 * `update_local_user.py` - the main script
 * `pyhesity.py` - the Cohesity REST API helper module
 
-## Known Issue
-
-As written, the script defines the `-np` option twice (`--noprompt` and `--newpassword`). Python's argparse rejects this with `argument -np/--newpassword: conflicting option string: -np` as soon as the script starts, so the script will not run until one of the two definitions is changed (for example by giving one of them a different short flag). The usage below describes what the script does once that conflict is resolved.
-
 ## Usage
 
 ### Update a user's role on one cluster
@@ -55,6 +51,14 @@ python update_local_user.py -c mycluster -n user1 -r viewer -x
 python update_local_user.py -c mycluster -n user1 -mfa
 ```
 
+### Set a new password
+
+```
+python update_local_user.py -c mycluster -n user1 -newpass
+```
+
+The script prompts for the new password and asks you to confirm it.
+
 ### Set the email address
 
 ```
@@ -81,7 +85,7 @@ The new API key is printed to the screen. Add `-s` to store it with pyhesity ins
 | -i, --useApiKey | Use an API key for authentication (optional) |
 | -p, --password | Password or API key of the admin user (optional, will prompt if omitted) |
 | -mcm, --mcm | Connect through MCM/Helios and select each cluster with `-c` (optional) |
-| -np, --noprompt | Do not prompt for a password (optional; see Known Issue) |
+| -np, --noprompt | Do not prompt for a password (optional) |
 
 ### Clusters and users
 
@@ -97,7 +101,7 @@ The new API key is printed to the screen. Add `-s` to store it with pyhesity ins
 | Flag | Description |
 | --- | --- |
 | -r, --role | Role to assign. Matched against the role name or label, case-insensitive (optional) |
-| -np, --newpassword | Prompt for a new password for the user (optional; see Known Issue) |
+| -newpass, --newpassword | Prompt for a new password for the user (optional) |
 | -e, --emailaddress | Email address to set on the user (optional) |
 | -x, --disablemfa | Exempt the user from MFA (optional) |
 | -mfa, --enablemfa | Enable MFA for the user (optional) |
@@ -115,14 +119,14 @@ The new API key is printed to the screen. Add `-s` to store it with pyhesity ins
 
 * **What is changed.** For every user found, the script sends the user record back to the cluster even if no change flag was given. Depending on the flags it changes:
   * **Role** (`-r`): the user's roles are replaced with the single role given. Any other roles the user had are removed.
-  * **Password** (`-np/--newpassword`): the user's password is replaced with the one you type at the prompt. The script prompts for each user on each cluster.
+  * **Password** (`-newpass`): the user's password is replaced with the one you type at the prompt. The script prompts for each user on each cluster.
   * **Email** (`-e`): the user's email address is replaced.
   * **MFA** (`-x` or `-mfa`): the user's MFA setting is set to exempt (`-x`) or not exempt (`-mfa`), and the TOTP setup flag is set to false in both cases. If both flags are given, `-x` wins.
   * **API key** (`-g`): a new key is created, and with `-o` an existing key of the same name is deleted first.
 * **Cluster selection.** When connecting to Helios (the default vip) or with `-mcm`, each cluster in `-c` / `-cl` is selected in turn. `-c` or `-cl` is always required. When connecting directly to a cluster, no cluster is selected, so the same cluster is processed once for every cluster name given.
 * **Users.** User names are matched without regard to case, and only existing users are updated. Users that are not found are reported as `User <name> Not Found...`. This script does not create users.
 * **Role not found.** If the role does not exist on a cluster, the script prints `Role <role> not found` and stops. Users and clusters processed before that point have already been updated.
-* **API keys.** The key name is `<username>-<moniker>`. Without `-o`, if the key already exists the script prints `api key already exists for ...` and stops. With `-g` and a user that is not found, the script will fail with an error rather than skip the user.
+* **API keys.** The key name is `<username>-<moniker>`. Without `-o`, if the key already exists the script prints `api key already exists for <user>` and stops. With `-g`, a user that is not found is reported and skipped.
 * **-s (store key).** The key is stored with pyhesity's `setpwd` for the endpoint you connected to (`-v`) and the user name, in the pyhesity password file next to `pyhesity.py`. When running against several clusters through Helios the stored entry is overwritten by each cluster's key, so only the last key is kept.
 * After a user is updated, the user is looked up again restricted to the `local` domain before the API key is generated.
 
