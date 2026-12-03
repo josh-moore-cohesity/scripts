@@ -125,7 +125,7 @@ for cluster in clusternames:
         apps = api('get', 'apps')
         if 'error' in apps:
             apps_error_message = apps['error'].replace('\n', '')
-            appsreport.append(str('%s,%s,%s' % (clusterinfo['name'],'DataHawk','Error', apps_error_message)))
+            appsreport.append(str('%s,%s,%s,%s' % (clusterinfo['name'],'DataHawk','Error', apps_error_message)))
             continue
         
         datahawkapp = [
