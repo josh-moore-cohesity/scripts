@@ -44,6 +44,15 @@ Read the cluster names from a text file (one per line):
 python cassandra_pg_duration_charts.py -v helios.cohesity.com -i -cl clusterlist.txt
 ```
 
+### Chart specific protection groups
+
+Chart only the named protection groups:
+
+```
+python cassandra_pg_duration_charts.py -v helios.cohesity.com -i -c mycluster1 -j dse-pg1 dse-pg2
+python cassandra_pg_duration_charts.py -v helios.cohesity.com -i -c mycluster1 -jl pglist.txt
+```
+
 ### Change the look-back period
 
 Chart the last 7 days:
@@ -83,12 +92,14 @@ For each cluster a file named `<clustername>-dse-job_duration_trends.html` is wr
 
 | Flag | Description |
 | --- | --- |
+| -j, --jobname | One or more protection group names to chart (space separated). Optional; default is all Cassandra protection groups |
+| -jl, --joblist | Text file of protection group names, one per line. Optional |
 | -daysback, --daysback | Number of days of run history to chart (default is 30) |
 
 ## Notes
 
 * At least one cluster must be given with `-c` or `-cl`. The script exits with `no clusters specified` otherwise.
-* The script charts every active, non-deleted Cassandra protection group on each cluster. The `-j, --jobname` and `-jl, --joblist` parameters are accepted but are not used (the job name variable is overwritten inside the loop and the list is never read), so they cannot be used to limit the charts to specific protection groups.
+* By default the script charts every active, non-deleted Cassandra protection group on each cluster. Use `-j` / `-jl` to chart only the named protection groups (names are matched case-insensitively and must match the full protection group name).
 * Only completed regular runs (not currently running) with a recorded `totalBytesReadFromSource` value are charted. A protection group with no such runs in the period is skipped. At most 1000 runs per group are requested.
 * Duration is rounded to whole minutes and GB Read is rounded to whole GiB (bytes divided by 1024 three times).
 * If a cluster has no Cassandra protection groups, a message is printed and an HTML file with only the heading is still written for that cluster.

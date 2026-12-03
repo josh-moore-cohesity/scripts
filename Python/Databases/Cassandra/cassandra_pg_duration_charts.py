@@ -64,6 +64,9 @@ def gatherList(param=None, filename=None, name='items', required=True):
 # get list of clusters
 clusternames = gatherList(clustername, clusterlist, name='clusters', required=True)
 
+# get list of jobs to chart (optional)
+jobnames = [j.lower() for j in gatherList(jobname, joblist, name='jobs', required=False)]
+
 #Date
 now = datetime.now()
 dateString = now.strftime("%Y-%m-%d")
@@ -90,9 +93,12 @@ for clustername in clusternames:
     fig_divs = []
     sources = api('get', 'protectionSources?environment=kCassandra')
     jobs = api('get', 'protectionJobs?environments=kCassandra&isDeleted=False&isActive=True')
-    if len(jobs) == 0 or jobs == None:
+    if jobs == None or len(jobs) == 0:
         print("No Cassandra Jobs Found on %s" % clustername)
+        jobs = []
     for job in jobs:
+        if len(jobnames) > 0 and job['name'].lower() not in jobnames:
+            continue
         jobid = job['id']
         jobname = job['name']
         sourceids = job['sourceIds']
