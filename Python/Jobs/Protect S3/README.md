@@ -18,7 +18,7 @@ Warning: this code is provided on a best effort basis and is not in any way offi
 
 ## Exclude List
 
-`-xl` is required. It is a CSV file with no header row and two columns per line: the S3 source name, then the bucket name. Leave the bucket name empty to exclude every bucket of that source.
+`-xl` is required. It is a CSV file with two columns per line: the S3 source name, then the bucket name. Leave the bucket name empty (`source,`) to exclude every bucket of that source. Blank lines, lines without a comma, and a header row whose first cell is `source`, `sourcename`, `source name` or `source_name` are ignored.
 
 ```
 s3source1.mydomain.com,bucket1
@@ -126,7 +126,7 @@ A CSV file is written to the current directory: `protect-buckets-<date>.csv`, or
 * `-c` and `-cl` are only read when connecting to `helios.cohesity.com`. If `-v` is any other value, the script treats the `-v` value as the single cluster to process.
 * Only buckets that are not already protected are considered. The exclude list does not remove protection from buckets that are already protected.
 * Exclude list matching is a substring test against the CSV cells: the source name must appear within the first column and the bucket name must appear within the second. A bucket whose name is contained in an excluded bucket name (for example bucket `data` and an exclude entry `mydata`) is also excluded, so use full, distinct names.
-* Every line of the exclude list must have two columns (use `source,` for a whole source) and the file must not have a header row or blank lines.
+* A line with only one column is ignored, so to exclude a whole source write `source,` (with the trailing comma).
 * With `-cg -preview`, no group is created, so every unprotected bucket of a source with no group is reported as `Preview-Created`, even though a real run would create one group and add the remaining buckets to it.
 * Each bucket is added with its own update of the protection group.
 * New groups are created with object level ACL backup on and an alert policy for failures only.

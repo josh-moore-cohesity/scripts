@@ -167,8 +167,14 @@ for clustername in clusternames:
                     for row in csv_reader:
                         skip_outer = False
 
+                        #Skip blank lines, rows without a bucket column and a header row
+                        if len(row) < 2 or row[0].strip() == '':
+                            continue
+                        if row[0].strip().lower() in ['source', 'sourcename', 'source name', 'source_name']:
+                            continue
+
                         #Skip protection if matching source and bucket in exclude list
-                        if sourcename in row[0] and bucketname in row[1] or sourcename in row[0] and row[1] is "":
+                        if sourcename in row[0] and bucketname in row[1] or sourcename in row[0] and row[1] == "":
                             print("Not Adding %s (%s) to PG.  Found in Exclude List" % (bucketname,sourcename))
                             if preview:
                                 excluded = "Preview-Excluded"
