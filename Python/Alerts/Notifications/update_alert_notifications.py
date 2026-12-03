@@ -31,6 +31,10 @@ parser.add_argument('-remove', '--remove', type=str, action='append', default=No
 parser.add_argument('-rulename', '--rulename', type=str, action='append', default=None)
 parser.add_argument('-updatename', '--updatename', type=str, default=None)
 parser.add_argument('-updatetypes', '--updatetypes', action='store_true')
+parser.add_argument('-addtype', '--addtype', type=str, action='append', default=None)
+parser.add_argument('-removetype', '--removetype', type=str, action='append', default=None)
+parser.add_argument('-findtype', '--findtype', type=str, action='append', default=None)
+parser.add_argument('-find', '--find', type=str, default=None)
 parser.add_argument('-debug', '--debug', action='store_true')
 
 args = parser.parse_args()
@@ -51,11 +55,48 @@ removeEmails = args.remove or []
 ruleNames = args.rulename or []
 updatename = args.updatename
 updatetypes = args.updatetypes
+addTypes = args.addtype or []
+removeTypes = args.removetype or []
+findTypes = args.findtype or []
+findEmail = args.find
 debug = args.debug
 
 if updatename is not None and len(ruleNames) != 1:
     print('-updatename requires exactly one -rulename to be specified')
     exit()
+
+# resolve alert name / numeric alert id arguments to name/id pairs from the catalog
+alertIdByName = {n.lower(): (n, i) for n, i in zip(ALL_ALERT_NAMES, ALL_ALERT_TYPE_IDS)}
+alertNameById = {i: n for n, i in zip(ALL_ALERT_NAMES, ALL_ALERT_TYPE_IDS)}
+
+
+def resolveTypes(values, flag):
+    names = []
+    ids = []
+    unknown = []
+    for t in values:
+        if t.strip().isdigit() and int(t) in alertNameById:
+            name, alertId = alertNameById[int(t)], int(t)
+        elif t.strip().lower() in alertIdByName:
+            name, alertId = alertIdByName[t.strip().lower()]
+        else:
+            unknown.append(t)
+            continue
+        if name not in names:
+            names.append(name)
+            ids.append(alertId)
+    if len(unknown) > 0:
+        print('%s: not a known alert name or id: %s' % (flag, ', '.join(unknown)))
+        exit(1)
+    return names, ids
+
+
+addTypeNames, addTypeIds = resolveTypes(addTypes, '-addtype')
+removeTypeNames, removeTypeIds = resolveTypes(removeTypes, '-removetype')
+findTypeNames, findTypeIds = resolveTypes(findTypes, '-findtype')
+if len(set(addTypeNames) & set(removeTypeNames)) > 0:
+    print('the same alert cannot be used with both -addtype and -removetype: %s' % ', '.join(sorted(set(addTypeNames) & set(removeTypeNames))))
+    exit(1)
 
 # gather server list
 def gatherList(param=None, filename=None, name='items', required=True):
@@ -73,7 +114,7 @@ def gatherList(param=None, filename=None, name='items', required=True):
     return items
 
 # get list of clusters
-clusternames = gatherList(clustername, clusterlist, name='clusters', required=True)
+clusternames = gatherList(clustername, clusterlist, name='clusters', required=False)
 
 #Date
 now = datetime.now()
@@ -93,7 +134,19 @@ if apiconnected() is False:
 
 # end authentication =====================================================
 
+#Get Clusters
+if len(clusternames) > 0:
+    clusternames = clusternames
+else:
+    clusters = api('get', 'cluster-mgmt/info',mcmv2=True)
+    clusters = clusters['cohesityClusters']
+    clusters = [c for c in clusters if c['isConnectedToHelios'] == True]
+    clusternames = []
+    for cluster in clusters:
+        clusternames.append(cluster['clusterName'])
 
+findMatches = []
+findTypeMatches = {}
 
 for clustername in clusternames:
     heliosCluster(clustername)
@@ -131,9 +184,33 @@ for clustername in clusternames:
             rule['alertNames'] = ALL_ALERT_NAMES
             changed = True
 
-        if len(addEmails) > 0 or len(removeEmails) > 0:
-            targets = rule.get('emailDeliveryTargets', []) or []
+        if len(addTypeNames) > 0:
+            currentIds = list(rule.get('alertTypeList') or [])
+            currentNames = list(rule.get('alertNames') or [])
+            newIds = [i for i in addTypeIds if i not in currentIds]
+            newNames = [n for n in addTypeNames if n not in currentNames]
+            if len(newIds) > 0 or len(newNames) > 0:
+                added = sorted(set(newNames) | set(alertNameById.get(i, str(i)) for i in newIds))
+                print('  adding alert type(s) to %s: %s' % (ruleName, ', '.join(added)))
+                rule['alertTypeList'] = currentIds + newIds
+                rule['alertNames'] = currentNames + newNames
+                changed = True
 
+        if len(removeTypeNames) > 0:
+            currentIds = rule.get('alertTypeList') or []
+            currentNames = rule.get('alertNames') or []
+            keptIds = [i for i in currentIds if i not in removeTypeIds]
+            keptNames = [n for n in currentNames if n not in removeTypeNames]
+            if len(keptIds) != len(currentIds) or len(keptNames) != len(currentNames):
+                removed = sorted(set(n for n in currentNames if n in removeTypeNames) | set(alertNameById.get(i, str(i)) for i in currentIds if i in removeTypeIds))
+                print('  removing alert type(s) from %s: %s' % (ruleName, ', '.join(removed)))
+                rule['alertTypeList'] = keptIds
+                rule['alertNames'] = keptNames
+                changed = True
+
+        targets = rule.get('emailDeliveryTargets', []) or []
+
+        if len(addEmails) > 0 or len(removeEmails) > 0:
             if len(removeEmails) > 0:
                 keptTargets = [t for t in targets if t.get('emailAddress') not in removeEmails]
                 if len(keptTargets) != len(targets):
@@ -157,6 +234,19 @@ for clustername in clusternames:
 
             rule['emailDeliveryTargets'] = targets
 
+        if findEmail is not None:
+            if any(t.get('emailAddress', '').lower() == findEmail.lower() for t in targets):
+                findMatches.append([clustername, ruleName, ruleId])
+                print('  [FOUND] %s (%s)' % (ruleName, ruleId))
+
+        if len(findTypeNames) > 0:
+            ruleIds = rule.get('alertTypeList') or []
+            ruleAlertNames = rule.get('alertNames') or []
+            for typeName, typeId in zip(findTypeNames, findTypeIds):
+                if typeId in ruleIds or typeName in ruleAlertNames:
+                    findTypeMatches.setdefault(typeName, []).append([clustername, ruleName, ruleId])
+                    print('  [FOUND %s] %s (%s)' % (typeName, ruleName, ruleId))
+
         if changed:
             print('  updating rule %s %s' % (ruleName, ruleId))
             body = dict(rule)
@@ -167,3 +257,22 @@ for clustername in clusternames:
                 print('  *** failed to update rule %s: %s' % (ruleName, LAST_API_ERROR()))
                 print('  raw rule object for troubleshooting:')
                 print(json.dumps(body, indent=2))
+
+if findEmail is not None:
+    if len(findMatches) > 0:
+        print('\n%s is used as an alert recipient on %d rule(s):' % (findEmail, len(findMatches)))
+        for clustername, ruleName, ruleId in findMatches:
+            print('  %s / %s (%s)' % (clustername, ruleName, ruleId))
+    else:
+        print('\n%s was not found on any alert notification rule' % findEmail)
+
+if len(findTypeNames) > 0:
+    for typeName in findTypeNames:
+        matches = findTypeMatches.get(typeName, [])
+        if len(matches) > 0:
+            matchedClusters = sorted(set(m[0] for m in matches), key=str.lower)
+            print('\n%s is selected on %d rule(s) across %d cluster(s):' % (typeName, len(matches), len(matchedClusters)))
+            for clustername, ruleName, ruleId in matches:
+                print('  %s / %s (%s)' % (clustername, ruleName, ruleId))
+        else:
+            print('\n%s was not found on any alert notification rule' % typeName)
