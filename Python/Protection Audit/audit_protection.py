@@ -100,7 +100,7 @@ f = codecs.open(outfile, 'w')
 
 # headings
 if showsnaps is True:
-    f.write('Object,Cluster,Protection Group,Backup Type,Policy,Retention,Total Snapshots,Oldest Snapshot, Newest Snapshot\n')
+    f.write('Object,Cluster,Protection Group,Backup Type,Policy,Retention,Total Snapshots,Oldest Snapshot,Newest Snapshot\n')
 else:
     f.write('Object,Cluster,Protection Group,Backup Type,Policy,Retention\n')
 report = []
@@ -138,6 +138,8 @@ for object in objectnames:
                     print('No Object ID Found for %s' % actualname)
                     report.append(str('%s,Object ID Not Found' % actualname))
                     continue
+                clustername = ''
+                connectedtohelios = False
                 cluster = ([c for c in clusters if c['clusterId'] == o['clusterId']])
                 for c in cluster:
                     clustername = c['clusterName']
@@ -152,6 +154,7 @@ for object in objectnames:
                     report.append(str('%s,%s,%s,%s,%s,Cluster Disconnected' % (actualname,clustername,pgname,environment,policyname)))
                     continue
                 heliosCluster (clustername)
+                fullretention = ''
                 policy = api('get', 'data-protect/policies?policyNames=%s' %policyname, v=2)
                 policy = policy['policies']
                 for p in policy:
@@ -163,7 +166,7 @@ for object in objectnames:
                 if showsnaps is True:
                     snapshots = api('get', 'data-protect/objects/%s/snapshots?runTypes=kRegular&orrunTypes=kFull' % objectid, v=2)
                     grouped_data = defaultdict(list)
-                    if snapshots['snapshots'] is not None:
+                    if snapshots is not None and snapshots['snapshots'] is not None:
                         snapshots = [s for s in snapshots['snapshots']]
                         snapcount = len(snapshots)
                         for snapshot in snapshots:

@@ -94,7 +94,7 @@ The CSV is written to the output folder. When `-ol` is used, the file is named a
 | Retention | Base retention of the policy, for example `30 Days` |
 | Total Snapshots | Only with `-showsnaps`. Number of snapshots found for the object |
 | Oldest Snapshot | Only with `-showsnaps`. Date of the oldest snapshot for that protection group |
-| Newest Snapshot | Only with `-showsnaps`. Date of the newest snapshot for that protection group (the column heading in the file is written with a leading space) |
+| Newest Snapshot | Only with `-showsnaps`. Date of the newest snapshot for that protection group |
 
 Objects that cannot be reported normally get a short row instead:
 
@@ -112,7 +112,7 @@ Objects that cannot be reported normally get a short row instead:
 * Only the first protection group of each protection record in the search result is reported (and used to look up the policy).
 * A `%` in an object name is converted to `%25` before searching. Other special characters in a name (for example `&` or `#`) are not encoded and may stop the search from working.
 * The Retention column is only the base (regular backup) retention of the policy. Extended retention, replication and archive retention are not included.
-* With `-showsnaps`, one row is written for each protection group that has snapshots for the object. Total Snapshots is the total for the object across all groups, so the same number repeats on each of those rows. The Protection Group in those rows is taken from the snapshots. If the object has no snapshots, a row is written with a snapshot count of 0 and no dates.
+* With `-showsnaps`, one row is written for each protection group that has snapshots for the object. Total Snapshots is the total for the object across all groups, so the same number repeats on each of those rows. The Protection Group in those rows is taken from the snapshots. If the object has no snapshots, or the snapshot request fails, a row is written with a snapshot count of 0 and no dates.
 * The snapshot request asks for `kRegular` and `kFull` run types.
 * The script prints each result on screen as it goes. `-mcm` is accepted but has no effect, and there are no options for domain, password, MFA or `-noprompt`. Authentication is by the `-i` API key (stored or prompted by `pyhesity`) or by the user name and password prompt.
 * Object names, policy names and the other values are written to the CSV as is, without quoting, so a name that contains a comma will shift the columns.
