@@ -26,9 +26,9 @@ The script takes no parameters and authenticates with an API key (`apiauth -apiK
 
 Output is written to `user_audit.csv` in the script folder (overwritten on each run) with the header:
 
-`Username,Domain,Last Login,Role,Total Clusters,Accessible Clusters`
+`Username,Domain,Last Login,Role,Total Clusters,Accessible Clusters,Cluster Names`
 
-Each row also ends with an additional field containing the comma-separated names of the clusters the user can access. Users with no login in the retrieved audit records show `NA` as the last login.
+`Cluster Names` is a quoted, comma-separated list of the clusters the user can access. Users with no login in the retrieved audit records show `NA` as the last login.
 
 ## Cluster Local Users
 
@@ -44,8 +44,8 @@ The script takes no parameters and authenticates with an API key. For each clust
 
 * Neither script has command-line parameters; both connect to Helios using the default settings of `cohesity-api.ps1`.
 * `Last Login` is limited to the retained audit log. If a user's last login is older than the 5000 most recent login records, it is reported as `NA`. The "Oldest record" date printed at start shows how far back the data goes.
-* In `user_audit.csv`, `Total Clusters` is the number of clusters connected to Helios and `Accessible Clusters` is the number the user can access. The cluster names are written after the last header column, and because they are comma-separated and unquoted they spill across additional columns.
-* Values are written without CSV quoting, so a value that contains a comma will shift the columns.
+* In `user_audit.csv`, `Total Clusters` is the number of clusters connected to Helios and `Accessible Clusters` is the number the user can access.
+* Only the `Cluster Names` column is quoted. Other values are written without CSV quoting, so a user name or role that contains a comma will shift the columns.
 * `Local_Users.ps1` writes every user the cluster returns; use the `Domain` column to tell local users from directory (AD/LDAP) users.
 
 ## Download

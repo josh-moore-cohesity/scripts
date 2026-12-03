@@ -26,7 +26,7 @@ Write-Host "Oldest record is $oldestdatestamp`n" -ForegroundColor Green
 Start-Sleep 5
 
 #Create or Clear Output File
-"Username,Domain,Last Login,Role,Total Clusters,Accessible Clusters" | Out-File $outfile
+"Username,Domain,Last Login,Role,Total Clusters,Accessible Clusters,Cluster Names" | Out-File $outfile
 
 
 #Find Last Login for Each User and their cluster access
@@ -68,14 +68,14 @@ $clusternames = $clusternames.clustername -join ","
 if($logintime.count -gt 0){
 $logintime = usecsToDate $logintime
 Write-Host "$username,$domain,$logintime,$role" -ForegroundColor Green
-"$username,$domain,$logintime,$role,$allclusters,$totalclusters,$clusternames" | Out-File $outfile -Append
+"$username,$domain,$logintime,$role,$allclusters,$totalclusters,`"$clusternames`"" | Out-File $outfile -Append
 }
 
 #Login Audit Not Found
 else{
 
 Write-Host "$username,$domain,NA,$role" -ForegroundColor Yellow
-"$username,$domain,NA,$role,$allclusters,$totalclusters,$clusternames" | Out-File $outfile -Append
+"$username,$domain,NA,$role,$allclusters,$totalclusters,`"$clusternames`"" | Out-File $outfile -Append
 }
 
 
