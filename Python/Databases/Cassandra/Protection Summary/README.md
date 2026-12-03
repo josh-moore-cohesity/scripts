@@ -53,8 +53,8 @@ Output is written to `cassandra_protected_summary-<date>.csv` (date as `YYYY-MM-
 | -p, --password | Password or API key (will prompt if omitted and not using -np) |
 | -np, --noprompt | Do not prompt for a password |
 | -mcm, --mcm | Connect through MCM |
-| -m, --mfacode | MFA code (accepted but not used by this script, see Notes) |
-| -e, --emailmfacode | Send the MFA code by email (accepted but not used by this script, see Notes) |
+| -m, --mfacode | MFA code for authentication |
+| -e, --emailmfacode | Send the MFA code by email |
 
 ### Cluster Selection
 
@@ -66,9 +66,7 @@ Output is written to `cassandra_protected_summary-<date>.csv` (date as `YYYY-MM-
 ## Notes
 
 * At least one cluster must be given with `-c` or `-cl`, otherwise the script prints `no clusters specified` and exits.
-* The `Cluster` column is filled from the first name passed to `-c` for every row, not from the cluster being processed. When reporting on more than one cluster, the `Cluster` column will therefore show the first cluster for all rows (the other columns do come from the correct cluster). If you use only `-cl`, the script fails when it builds the first row.
-* `-m` and `-e` are accepted on the command line but are not passed to the authentication call, so MFA codes are not sent. Use an API key (`-i`) instead.
-* `Protected Table Count` and `Unprotected Table Count` come from the aggregated protected / unprotected entity counts of the group's Cassandra source. `Excluded Keyspace Count` is the number of excluded object IDs configured on the group. `Consumption GB` is the group's consumed storage in GB, rounded to 4 places. If a value cannot be read, the script writes `0` for it.
+* The `Cluster` column holds the name of the cluster being processed. `Protected Table Count` and `Unprotected Table Count` come from the aggregated protected / unprotected entity counts of the group's Cassandra source. `Excluded Keyspace Count` is the number of excluded object IDs configured on the group. `Consumption GB` is the group's consumed storage in GB, rounded to 4 places. If a value cannot be read, the script writes `0` for it.
 * Clusters with no Cassandra protection groups are skipped with a message. If a cluster cannot be selected in Helios, the script stops.
 * The CSV file is created as soon as the script starts, so a file containing only the header row may be left behind if authentication fails.
 

@@ -70,7 +70,7 @@ if (mcm or vip.lower() == 'helios.cohesity.com') and clusternames is None:
     exit(1)
 
 # authenticate
-apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt))
+apiauth(vip=vip, username=username, domain=domain, password=password, useApiKey=useApiKey, helios=mcm, prompt=(not noprompt), mfaCode=mfacode, emailMfaCode=emailmfacode)
 
 # exit if not authenticated
 if apiconnected() is False:
@@ -131,7 +131,7 @@ for cluster in clusternames:
             pgconsumption = "0"
         #Post Results
         print(jobname, customSourceName, protectedobjectcount, paused, pgconsumption)
-        report.append(str('%s,%s,%s,%s,%s,%s,%s,%s,%s,%s' % (clustername[0], jobname, clusterhost, customSourceName, sourceid, protectedobjectcount, unprotectedobjectcount, excludes ,paused, pgconsumption)))
+        report.append(str('%s,%s,%s,%s,%s,%s,%s,%s,%s,%s' % (cluster['name'], jobname, clusterhost, customSourceName, sourceid, protectedobjectcount, unprotectedobjectcount, excludes ,paused, pgconsumption)))
 
 #Save to File
 for record in (report):
