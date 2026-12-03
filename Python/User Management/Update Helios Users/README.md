@@ -1,31 +1,111 @@
-# **update_helios_sso_user.ps1**
+# Update or Query Cluster Access for Helios SSO Users Using Python
 
-   Update or Query Cluster Access for Helios SSO Users.<br />
-   [pyhesity.py](https://github.com/bseltz-cohesity/scripts/tree/master/python/pyhesity) is required
+Warning: this code is provided on a best effort basis and is not in any way officially supported or sanctioned by Cohesity. The code is intentionally kept simple to retain value as example code. The code in this repository is provided as-is and the author accepts no liability for damages resulting from its use.
 
-## **Download**
-    curl -O https://raw.githubusercontent.com/josh-moore-cohesity/scripts/main/Python/User%20Management/Update%20Helios%20Users/update_helios_sso_user.py
+`update_helios_sso_user.py` adds clusters to, removes clusters from, or queries the cluster access of one or more Helios SSO (IdP) users. It reads the cluster list from the Helios `cluster-mgmt/info` API and the SSO users from `idps/principals`, changes the user's `clusters` list, and writes the user back with a PUT to `idps/principals/<sid>`. It connects to Helios through the [pyhesity](https://github.com/bseltz-cohesity/scripts/tree/master/python/pyhesity) REST API wrapper.
 
-## **Parameters**
-* -un (Helios SSO usernames.  Use multiple for multiple users.  IE -un user1 -un user2)
-* -ul (text file name of usernames, 1 per line)
-* -c (cli list of clusters to add/remove)
-* -cl (text file name of cluster names, 1 per line)
-* -a (Action: Add,Remove,Query)
-  
-## **Examples**
+## Requirements
 
-   ### Add a cluster to a user's access
-    .\update_helios_sso_user.py -un user1@domain.com -c cluster1 -a add
-   ### Remove a cluster from a user's access
-    .\update_helios_sso_user.py -un user1@domain.com -c cluster1 -a remove
-   ### Add multiple clusters to multiple user's access
-    .\update_helios_sso_user.py -un user1@domain.com -un user2@domain.com -c cluster1 cluster2 -a add
-   ### Add all clusters to a user's access (Current clusters and new clusters that are added later)
-    .\update_helios_sso_user.py -un user1@domain.com -clusternames all -a add
-   ### Add cluster(s) to 1 or multiple user's access (use files containing users and clusters names)
-    .\update_helios_sso_user.py -ul userlist.txt -cl clusternames.txt -a add
-   ### Query a user's access
-    .\update_helios_sso_user.py -un user1@domain.com -c all -a query
-    
-    
+* Python 3
+* [`requests`](https://pypi.org/project/requests/) (`pip install requests`)
+* [`pyhesity.py`](https://github.com/bseltz-cohesity/scripts/tree/master/python/pyhesity) in the same directory as `update_helios_sso_user.py`
+* A Helios connection with permission to manage SSO users
+
+## Components
+
+* `update_helios_sso_user.py` - the main script
+* `pyhesity.py` - the Cohesity REST API helper module
+
+## Usage
+
+### Query a user's cluster access
+
+```
+python update_helios_sso_user.py -un user1@company.com -c all -a query
+```
+
+Prints `<user> has all cluster access`, or the names of the clusters the user can access. Nothing is changed. (A cluster value is still required on the command line, see Notes.)
+
+### Add a cluster to a user's access
+
+```
+python update_helios_sso_user.py -un user1@company.com -c mycluster -a add
+```
+
+### Remove a cluster from a user's access
+
+```
+python update_helios_sso_user.py -un user1@company.com -c mycluster -a remove
+```
+
+### Add multiple clusters to multiple users
+
+```
+python update_helios_sso_user.py -un user1@company.com -un user2@company.com -c mycluster1 mycluster2 -a add
+```
+
+### Give a user access to all clusters (current and future)
+
+```
+python update_helios_sso_user.py -un user1@company.com -c all -a add
+```
+
+### Use text files for users and clusters
+
+```
+python update_helios_sso_user.py -ul userlist.txt -cl clusternames.txt -a add
+```
+
+Each file has one entry per line. Blank lines are ignored. Files can be combined with `-un` / `-c` on the command line.
+
+## Parameters
+
+### Authentication
+
+| Flag | Description |
+| --- | --- |
+| -v, --vip | DNS or IP of the Helios endpoint (optional, default is helios.cohesity.com) |
+| -u, --username | Username (optional, default is helios) |
+| -i, --useApiKey | Use an API key for authentication (optional) |
+| -np, --noprompt | Do not prompt for a password (optional) |
+| -mcm, --mcm | Accepted by the script but not used |
+
+### Users
+
+| Flag | Description |
+| --- | --- |
+| -un, --usernames | Helios SSO user name to process. Repeat the flag for multiple users, e.g. `-un user1@company.com -un user2@company.com` (required unless -ul is used) |
+| -ul, --userlist | Text file of Helios SSO user names, one per line (required unless -un is used) |
+
+### Clusters
+
+| Flag | Description |
+| --- | --- |
+| -c, --clustername | One or more cluster names (space separated), or `all` (required unless -cl is used) |
+| -cl, --clusterlist | Text file of cluster names, one per line (required unless -c is used) |
+
+### Action
+
+| Flag | Description |
+| --- | --- |
+| -a, --action | `add`, `remove` or `query` (optional, default is query) |
+
+## Notes
+
+* **What is changed.** With `-a add` or `-a remove` the script changes only the cluster access list of each named SSO user. No other user setting, role or cluster configuration is modified. `-a query` changes nothing.
+* **A cluster is always required.** `-c` or `-cl` must be supplied even for `-a query`; the value is not used by a query, so `-c all` is a convenient placeholder.
+* **`all` clusters.** `-c all` (on its own) with `-a add` grants all-cluster access, which includes clusters added to Helios later. `-c all` with `-a remove` is refused with the message `Cannot Remove All Clusters from a user`. `all` is only recognised when it is the only cluster value.
+* **Removing from an all-cluster user.** If a user currently has all-cluster access and you remove one cluster, the user is converted to an explicit list of every cluster currently registered in Helios, minus the cluster you removed. Clusters registered later will no longer be included automatically.
+* **Adding to an all-cluster user.** A user who already has all-cluster access is skipped for `-a add` (`already has all cluster access`).
+* **Matching.** Cluster names are matched without regard to case. User names must match the Helios SSO user name exactly, including case. Users not found are listed at the end of the run.
+* **Output messages.** When a cluster is added, the script prints `Adding <cluster> ...` and then also prints `<user> already has access to <cluster>`. The second message is cosmetic. `-a remove` also prints the user's raw cluster ID list after each removal.
+* **Updates are written for every found user.** For `add` and `remove`, the user record is sent to Helios with a PUT for each user found, even when no change was needed.
+* Removing the last remaining cluster from a user leaves an empty cluster list; this case has not been verified against Helios.
+* Query output lists only clusters that are currently registered in Helios.
+
+## Download
+
+```
+curl -O https://raw.githubusercontent.com/josh-moore-cohesity/scripts/refs/heads/main/Python/User%20Management/Update%20Helios%20Users/update_helios_sso_user.py
+curl -O https://raw.githubusercontent.com/cohesity/community-automation-samples/main/python/pyhesity.py
+```
