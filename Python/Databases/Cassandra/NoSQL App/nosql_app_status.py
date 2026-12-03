@@ -115,7 +115,7 @@ for cluster in clusternames:
     appsmode = api('get', 'cluster/appSettings')
     if appsmode['marketplaceAppsMode'] == 'kDisabled':
         print('Apps Disabled')
-        appsreport.append(str('%s,%s' % (clusterinfo['name'],'Apps Disabled')))
+        appsreport.append(str('%s,%s,,,,,,' % (clusterinfo['name'],'Apps Disabled')))
         continue
 
     #Filter for NoSQL App and get details    
@@ -146,7 +146,7 @@ for cluster in clusternames:
         else:
             appname = "NoSQL and Hadoop Service"
             print('%s,%s,%s' % (appname,installstate,'Not Running'))
-            appsreport.append(str('%s,%s,%s,%s' % (clusterinfo['name'],appname,installstate,'Not Running')))
+            appsreport.append(str('%s,%s,,%s,%s,,,' % (clusterinfo['name'],appname,installstate,'Not Running')))
 
 #write Apps to report
 for app in sorted(appsreport):

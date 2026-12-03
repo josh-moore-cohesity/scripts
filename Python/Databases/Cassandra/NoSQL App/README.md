@@ -80,8 +80,8 @@ The script also prints to the screen the app name, health status and health deta
 
 * This script has no `-p` / `--password` or `-d` / `--domain` parameter. Authenticate with an API key (`-i`) or let the script prompt for the password.
 * If neither `-c` nor `-cl` is used, the cluster list is taken from Helios (`cluster-mgmt/info`) and only clusters that are connected to Helios are checked. This requires a Helios connection.
-* Only clusters whose app mode is bare metal (`kBareMetal`) are checked for the NoSQL app. A cluster with apps disabled gets a row containing only the cluster name and `Apps Disabled`. A cluster in any other app mode is skipped and produces no row.
-* If the app is installed but no instance is running (excluding terminated instances), the row contains the cluster name, the app name, the install state and `Not Running` (four values only, so they land under the Cluster, App Name, Version and Installed headings: the install state appears under Version and `Not Running` under Installed).
+* Only clusters whose app mode is bare metal (`kBareMetal`) are checked for the NoSQL app. A cluster with apps disabled gets a row containing the cluster name and `Apps Disabled` (under App Name), with the remaining columns empty. A cluster in any other app mode is skipped and produces no row.
+* If the app is installed but no instance is running (excluding terminated instances), the row contains the cluster name, the app name, the install state (under Installed) and `Not Running` (under State), with the Version, Duration and health columns empty.
 * A cluster that cannot be queried is skipped with a message `API Error for <cluster> ...skipping`.
 * The report rows are sorted alphabetically and the output file is overwritten if it already exists for the same date.
 * The app is matched by the names `NoSQL and Hadoop Service` and `NoSQL & Hadoop Service`.
