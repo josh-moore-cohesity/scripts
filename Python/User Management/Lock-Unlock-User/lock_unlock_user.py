@@ -65,26 +65,34 @@ else:
     print('*** local user %s not found' % localusername)
     exit(1)
 
-print('\nUnpdating user: %s' % localusername)
+print('\nUpdating user: %s' % localusername)
 
 if action == "both":
     user['isAccountLocked'] = True
     result = api('put', 'users', user)
     if result is not None and 'username' in result:
         print('\nAccount Locked successfully\n')
+    else:
+        print('\n*** failed to lock user %s\n' % localusername)
     user['isAccountLocked'] = False
     result = api('put', 'users', user)
     if result is not None and 'username' in result:
         print('\nAccount Unlocked successfully\n')
+    else:
+        print('\n*** failed to unlock user %s\n' % localusername)
 
 elif action == "lock":
     user['isAccountLocked'] = True
     result = api('put', 'users', user)
     if result is not None and 'username' in result:
         print('\nAccount Locked successfully\n')
+    else:
+        print('\n*** failed to lock user %s\n' % localusername)
 
 elif action == "unlock":
     user['isAccountLocked'] = False
     result = api('put', 'users', user)
     if result is not None and 'username' in result:
         print('\nAccount Unlocked successfully\n')
+    else:
+        print('\n*** failed to unlock user %s\n' % localusername)

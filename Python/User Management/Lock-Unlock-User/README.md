@@ -47,14 +47,14 @@ python lock_unlock_user.py -v mycluster.mydomain.net -u admin -lu user1 -a unloc
 ### What the output looks like
 
 ```
-Unpdating user: user1
+Updating user: user1
 
 Account Locked successfully
 
 Account Unlocked successfully
 ```
 
-(The `Unpdating` spelling is how the script prints it.) With `-a lock` or `-a unlock`, only the corresponding result line is shown.
+With `-a lock` or `-a unlock`, only the corresponding result line is shown. If the cluster does not return the updated user, the script prints `*** failed to lock user <name>` or `*** failed to unlock user <name>` instead.
 
 ## Parameters
 
@@ -85,7 +85,7 @@ Account Unlocked successfully
 
 * **What is changed.** Only the `isAccountLocked` property of the one named local user is changed, by saving the user object back to the cluster. With `-a both`, the account is locked and then unlocked straight away, so it ends up unlocked.
 * **Local users only.** The user is looked up among users in the LOCAL domain, case-insensitively. If the user is not found, the script prints `*** local user <name> not found` and exits.
-* **Result messages.** `Account Locked successfully` or `Account Unlocked successfully` is only printed when the cluster returns the updated user. If neither message appears, check the user's state on the cluster.
+* **Result messages.** `Account Locked successfully` or `Account Unlocked successfully` is printed when the cluster returns the updated user; otherwise a `*** failed to lock user` / `*** failed to unlock user` line is printed. With `-a both`, a failed lock does not stop the unlock attempt, so if only the unlock fails the account is left locked.
 * **Helios and MCM.** `-c` is required when connecting to Helios (the default endpoint) or with `-mcm`; the script exits without it.
 * **Use lock with care.** A locked user cannot log in until unlocked, so be careful with `-a lock`, especially on administrative accounts.
 
