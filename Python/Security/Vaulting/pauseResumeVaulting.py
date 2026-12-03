@@ -21,7 +21,7 @@ def install_crontab(lines):
     text = "".join(lines)
     if not isinstance(text, str):
         text = text.decode("utf-8")
-    proc = subprocess.Popen(["crontab", "-"], stdin=subprocess.PIPE)
+    proc = subprocess.Popen(["crontab", "-"], stdin=subprocess.PIPE, universal_newlines=True)
     proc.communicate(input=text)
     if proc.returncode != 0:
         raise RuntimeError("Failed to install new crontab")
@@ -94,16 +94,17 @@ def main():
 
     action = sys.argv[1]
 
+    if action not in ("pause", "resume"):
+        print("Action must be 'pause' or 'resume'")
+        sys.exit(1)
+
     lines = get_crontab()
     backup_crontab(lines)
 
     if action == "pause":
         new_lines = comment_all(lines)
-    elif action == "resume":
-        new_lines = uncomment_all(lines)
     else:
-        print("Action must be 'pause' or 'resume'")
-        sys.exit(1)
+        new_lines = uncomment_all(lines)
 
     install_crontab(new_lines)
     print("Crontab updated successfully.")

@@ -8,7 +8,7 @@ Before any change, the script saves a backup copy of the current crontab, then i
 
 ## Requirements
 
-* Python (see Notes on the Python version)
+* Python 2 or 3
 * Linux/Unix with the `crontab` command
 * No additional Python modules are needed (the script uses only the standard library); `pyhesity.py` and `requests` are not used
 * Run as the user that owns the vaulting cron job(s), on the orchestration VM and on the Master VM
@@ -57,8 +57,7 @@ python pauseResumeVaulting.py resume
 * **The script acts on the whole crontab, not just vaulting entries.** `pause` comments out every active line and `resume` uncomments every commented line, including real comments and any lines that were disabled before the pause. Review the crontab (and the backup) before using it on a crontab that holds anything other than the vaulting job(s).
 * After `resume`, descriptive comment lines will also have their `#` removed. A line of plain text in a crontab is not a valid entry, so the crontab may be rejected when installed, or run unexpected commands. Keep the crontab for vaulting free of free-text comments, or restore from the backup.
 * If the user has no crontab, an empty backup file is written and an empty crontab is installed.
-* The backup is written before the action argument is checked, so an invalid argument (other than a wrong number of arguments) still leaves a backup file behind and exits with an error without changing the crontab.
-* **Python version:** the script installs the crontab by passing a text string to `Popen.communicate()` without text mode. On Python 3 this raises `TypeError: a bytes-like object is required, not 'str'` at the install step, so the crontab is not changed (a backup file is still written). The script contains Python 2 compatibility handling and the `#!/usr/bin/env python` line, so it is intended for the Python 2 interpreter available on the VMs. Test it on your system before relying on it.
+* The action argument is validated before anything is written, so an invalid argument exits with an error without creating a backup or changing the crontab.
 
 ## Download
 
