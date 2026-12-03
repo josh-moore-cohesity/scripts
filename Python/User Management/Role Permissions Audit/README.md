@@ -82,7 +82,7 @@ python audit_helios_privileges.py -priv mcm_unregister -showroles -showusers
 * **Output location.** CSV files are written to the current working directory and are named with the date the script was run (`YYYY-MM-DD`). A file with the same name from the same day is overwritten.
 * **Privilege matching.** `-priv` is matched as a substring of the privilege name. If more than one privilege matches, only the first match is reported, so use a specific name (for example the full privilege name) to avoid ambiguity. If nothing matches, the script prints `<priv> privilege not found` and exits.
 * **-showroles or -showusers is required.** If neither is given, `audit_helios_privileges.py` prints a message and exits without querying anything.
-* **Users may be listed more than once.** When a privilege is held by several roles, a user holding one of the earlier roles can appear again in the user report (and on screen) for each additional matching role. De-duplicate the CSV if you need a unique list of users.
+* **One row per user and matching role.** A user who holds more than one role containing the privilege appears once for each of those roles (the CSV `Role` column differs). De-duplicate the CSV by user if you need a unique list of users.
 * **Role shown on screen for users.** The on-screen user list shows the first role assigned to the user, which is not necessarily the role that grants the privilege. The CSV `Role` column shows the matching role.
 * The scripts always query the Helios endpoints, so the connection needs to be to Helios (the default) or MCM.
 

@@ -100,7 +100,7 @@ if showusers:
     print("\n")
     for role in sorted(roles, key=itemgetter('name')):
         if filtered_privilege[0]['name']in role['privileges']:
-            rolenames.append(role['name'])
+            rolenames = [role['name']]
             for user in heliosusers:
                 for rolename in rolenames:
                     if rolename in user['roles']:
