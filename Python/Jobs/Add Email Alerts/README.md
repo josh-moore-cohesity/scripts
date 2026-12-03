@@ -70,8 +70,8 @@ python append-vmware-pg-alert-recipients.py -i -cl clusterlist.txt -ea user1@com
 ## Notes
 
 * Only protection groups that are VMware (`kVMware`), active and not deleted are processed. Other environments and inactive (replica) groups are left alone.
-* The script never removes recipients. Addresses are compared to the existing recipients as exact, case-sensitive strings, so `User1@company.com` and `user1@company.com` are treated as different addresses.
-* Every selected protection group is written back with a PUT, even if no address was added. If you run the script without `-ea`, the groups are still re-saved unchanged.
+* The script never removes recipients. Addresses are compared to the existing recipients case-insensitively, so `User1@company.com` and `user1@company.com` are treated as the same address.
+* A protection group is only written back (PUT) when at least one new address was added to it. Groups that already have all the addresses, and every group when `-ea` is not used, are left untouched. A group with no alert policy or alert targets gets the new addresses as its first recipients.
 * The script does not check the result of each update. A group that fails to update is not reported, so verify the alert settings afterwards on a few groups.
 * The change is applied to every active VMware protection group on each cluster you list, so test on a single cluster first.
 * If a cluster is not connected to Helios, the script prints a message and skips it.

@@ -85,9 +85,11 @@ for clustername in clusternames:
    #Update PG Alert Recipents
     for pg in pgs:
         pgname = pg['name']
+        changed = False
         if emailalerts is not None and len(emailalerts) > 0:
-            existingTargets = pg['alertPolicy'].get('alertTargets', [])
-            existingEmails = [t['emailAddress'] for t in existingTargets]
+            alertPolicy = pg.get('alertPolicy') or {}
+            existingTargets = alertPolicy.get('alertTargets') or []
+            existingEmails = [t.get('emailAddress', '').lower() for t in existingTargets]
 
             newTargets = [
                 {
@@ -96,10 +98,14 @@ for clustername in clusternames:
                     "recipientType": "kTo"
                 }
                 for e in emailalerts
-                if e not in existingEmails
+                if e.lower() not in existingEmails
             ]
 
-            pg['alertPolicy']['alertTargets'] = existingTargets + newTargets
-            
-        print('Updating protection job %s' % pgname)
-        result = api('put', 'data-protect/protection-groups/%s' % pg['id'], pg, v=2)
+            if len(newTargets) > 0:
+                alertPolicy['alertTargets'] = existingTargets + newTargets
+                pg['alertPolicy'] = alertPolicy
+                changed = True
+
+        if changed:
+            print('Updating protection job %s' % pgname)
+            result = api('put', 'data-protect/protection-groups/%s' % pg['id'], pg, v=2)
