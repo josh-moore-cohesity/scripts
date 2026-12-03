@@ -129,7 +129,7 @@ $usersid = $user.sid
 #Add all to user if clusters = all
 if($clusters -eq "all" -and $action -eq "add"){
 
-Write-Host "Adding all clusters for $usernameS" -ForegroundColor Green
+Write-Host "Adding all clusters for $username" -ForegroundColor Green
 
 $userclusters = "{`"clusters`":[`"-1:-1`"]}" | ConvertFrom-Json
 $userclusters = $userclusters.clusters
@@ -160,7 +160,7 @@ $clusterincid = $cluster.clusterIncarnationId
 #Add Cluster(s) to User
 if($action -eq "Add" -and $user.clusters -notcontains "$clusterid`:$clusterincid"){
 
-Write-Host "Adding $clustername for $usernameS" -ForegroundColor Green
+Write-Host "Adding $clustername for $username" -ForegroundColor Green
 $user.clusters += "$clusterid`:$clusterincid"
 
 }

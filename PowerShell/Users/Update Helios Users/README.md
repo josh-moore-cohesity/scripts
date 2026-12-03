@@ -78,7 +78,6 @@ The script has no authentication parameters: it connects to Helios using an API 
 * Removing a cluster from a user who currently has all-cluster access converts the user to an explicit list of every other cluster that is currently connected to Helios.
 * Add and Remove submit an update for every user that is found, even if no change was made for that user (for example, when the cluster name was not found).
 * Query lists the cluster names a user can access, or reports that the user has all-cluster access.
-* The "Adding ... for <user>" console messages may print the whole `-usernames` list rather than the current user; this is cosmetic.
 * The script sources `cohesity-api.ps1` from both the script folder and the current directory, which is why it should be run from the script folder.
 
 ## Download
