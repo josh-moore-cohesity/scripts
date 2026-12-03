@@ -52,8 +52,8 @@ python running_jobs.py -i -cl clusters.txt -s
 | -p, --password | Password or API key (will prompt if omitted and not using -np) |
 | -np, --noprompt | Do not prompt for a password |
 | -mcm, --mcm | Connect through MCM |
-| -m, --mfacode | MFA code. Accepted, but not passed to the login by this script |
-| -e, --emailmfacode | Send the MFA code by email. Accepted, but not passed to the login by this script |
+| -m, --mfacode | MFA code for authentication |
+| -e, --emailmfacode | Send the MFA code by email |
 
 ### Cluster Selection
 
@@ -79,7 +79,7 @@ A CSV file `runningjobs-<date>.csv` (`<date>` is `YYYY-MM-DD`) is written to the
 ## Notes
 
 * At least one cluster must be given with `-c` or `-cl`, even when connecting directly to a cluster. When connecting directly (`-v` is a cluster, not Helios), the cluster names are not used to select a cluster: the connected cluster is queried once for each name given, so give a single name.
-* `-m`, `-e`, `-j` and `-n` are present in the argument list but are not used, so MFA codes cannot be supplied to this script, and the output is not limited to particular jobs or a number of runs.
+* `-j` and `-n` are present in the argument list but are not used, so the output is not limited to particular jobs or a number of runs.
 * Errors while reading the progress of a run are silently skipped, so a run may show no progress lines.
 * Only protection groups whose last run has a local backup status of `Running` are considered, and within them only runs with a running backup status are reported.
 
