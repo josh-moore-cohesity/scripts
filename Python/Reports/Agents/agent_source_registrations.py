@@ -114,8 +114,8 @@ if not os.path.exists(outputpath):
 outfile = os.path.join(outputpath, 'agent_source_registrations-%s.csv' % dateString)
 
 headings = ['Cluster Name', 'Cluster Version', 'Source Name', 'Source ID', 'Environment',
-            'Registered Apps', 'OS / Host Type', 'Registration Status', 'Registration Error',
-            'Registered', 'Agent Version', 'Agent Upgradability', 'Agent Upgrade Status',
+            'Registered Apps', 'OS / Host Type', 'Agent Version', 'Agent Upgradability',
+            'Registration Status', 'Registration Error', 'Registered', 'Agent Upgrade Status',
             'Agent Health', 'Agent Port', 'Certificate Status', 'Certificate Expiry']
 rows = []
 errors = []
@@ -197,8 +197,8 @@ for clustername in clusternames:
             if unhealthy and regstatus in ['kFinished', 'kScheduled', 'kRefreshing', None] and health in [None, 'kHealthy']:
                 continue
             rows.append([clustername, clusterversion, sourcename, source.get('id'), env,
-                         '; '.join(apps), ostype, regstatus, regerror,
-                         registered, agentversion, upgradability, agent.get('upgradeStatus'),
+                         '; '.join(apps), ostype, agentversion, upgradability,
+                         regstatus, regerror, registered, agent.get('upgradeStatus'),
                          health, hostinfo.get('agentPort'), hostinfo.get('certificateStatus'), certexpiry])
             count += 1
 
@@ -223,8 +223,10 @@ print('\n%s agent based registrations across %s clusters' % (len(rows), len(clus
 statuses = {}
 versions = {}
 for row in rows:
-    statuses[row[7]] = statuses.get(row[7], 0) + 1
-    versions[row[10]] = versions.get(row[10], 0) + 1
+    status = row[headings.index('Registration Status')]
+    version = row[headings.index('Agent Version')]
+    statuses[status] = statuses.get(status, 0) + 1
+    versions[version] = versions.get(version, 0) + 1
 print('\nRegistration status:')
 for s in sorted(statuses, key=lambda k: str(k)):
     print('    %-25s %s' % (s, statuses[s]))

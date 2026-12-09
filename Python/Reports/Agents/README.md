@@ -123,11 +123,11 @@ The report is written to `<outputpath>/agent_source_registrations-<yyyy-mm-dd>.c
 | Environment | Environment of the registered source |
 | Registered Apps | Applications registered on the host with their authentication status, for example `kSQL (Finished)` |
 | OS / Host Type | Operating system or host type of the source |
+| Agent Version | Version of the Cohesity Agent on the host |
+| Agent Upgradability | Whether the agent can be upgraded |
 | Registration Status | Authentication status of the registration |
 | Registration Error | Authentication or refresh error message, if any |
 | Registered | Date and time the source was registered |
-| Agent Version | Version of the Cohesity Agent on the host |
-| Agent Upgradability | Whether the agent can be upgraded |
 | Agent Upgrade Status | Status of any agent upgrade |
 | Agent Health | Agent health status (from the agent report) |
 | Agent Port | Agent port (from the agent report) |
