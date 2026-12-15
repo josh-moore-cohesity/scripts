@@ -65,9 +65,65 @@ if updatename is not None and len(ruleNames) != 1:
     print('-updatename requires exactly one -rulename to be specified')
     exit()
 
-# resolve alert name / numeric alert id arguments to name/id pairs from the catalog
-alertIdByName = {n.lower(): (n, i) for n, i in zip(ALL_ALERT_NAMES, ALL_ALERT_TYPE_IDS)}
-alertNameById = {i: n for n, i in zip(ALL_ALERT_NAMES, ALL_ALERT_TYPE_IDS)}
+# alert type lookups: the built-in catalog is the fallback, the connected cluster's alert types are merged in per cluster
+alertIdByName = {}
+alertNameById = {}
+liveTypeIds = []
+liveTypeNames = []
+
+
+def getLiveAlertTypes():
+    """return (ids, names) for every alert type the connected cluster defines, or ([], []) if it can't be read"""
+    types = None
+    for uri, ver in (('alert-types', 2), ('alertTypes', 1)):
+        result = api('get', uri, v=ver, quiet=True)
+        if isinstance(result, dict):
+            result = result.get('alertTypes') or result.get('alertTypeList') or []
+        if isinstance(result, list) and len(result) > 0:
+            types = result
+            break
+    ids = []
+    names = []
+    for t in types or []:
+        if not isinstance(t, dict):
+            continue
+        alertId = t.get('alertTypeId', t.get('alertType'))
+        if alertId is None or alertId in ids:
+            continue
+        # the built-in catalog name is known to match what rules store, so prefer it over the API's text
+        name = CATALOG_NAME_BY_ID.get(alertId)
+        if not name:
+            for d in t.get('alertDocumentList') or []:
+                if d and d.get('alertName'):
+                    name = d['alertName']
+                    break
+            name = name or t.get('alertName') or t.get('alertCode')
+        if not name:
+            continue
+        ids.append(alertId)
+        names.append(name)
+    return ids, names
+
+
+CATALOG_NAME_BY_ID = {i: n for n, i in zip(ALL_ALERT_NAMES, ALL_ALERT_TYPE_IDS)}
+
+
+def loadAlertTypes():
+    """refresh the name/id lookups and the full alert list for the connected cluster"""
+    global alertIdByName, alertNameById, liveTypeIds, liveTypeNames
+    liveTypeIds, liveTypeNames = getLiveAlertTypes()
+    if len(liveTypeIds) > 0:
+        print('  loaded %d alert types from the cluster' % len(liveTypeIds))
+    else:
+        print('  *** could not read alert types from the cluster, using the built-in alert list')
+    ids = list(ALL_ALERT_TYPE_IDS)
+    names = list(ALL_ALERT_NAMES)
+    for i, n in zip(liveTypeIds, liveTypeNames):
+        if i not in ids:
+            ids.append(i)
+            names.append(n)
+    alertIdByName = {n.lower(): (n, i) for n, i in zip(names, ids)}
+    alertNameById = {i: n for n, i in zip(names, ids)}
 
 
 def resolveTypes(values, flag):
@@ -86,17 +142,10 @@ def resolveTypes(values, flag):
             names.append(name)
             ids.append(alertId)
     if len(unknown) > 0:
-        print('%s: not a known alert name or id: %s' % (flag, ', '.join(unknown)))
-        exit(1)
+        print('  %s: not a known alert name or id: %s' % (flag, ', '.join(unknown)))
+        return None, None
     return names, ids
 
-
-addTypeNames, addTypeIds = resolveTypes(addTypes, '-addtype')
-removeTypeNames, removeTypeIds = resolveTypes(removeTypes, '-removetype')
-findTypeNames, findTypeIds = resolveTypes(findTypes, '-findtype')
-if len(set(addTypeNames) & set(removeTypeNames)) > 0:
-    print('the same alert cannot be used with both -addtype and -removetype: %s' % ', '.join(sorted(set(addTypeNames) & set(removeTypeNames))))
-    exit(1)
 
 # a rule scoped to "All" alert types comes back with no alert types listed
 def isAllTypes(rule):
@@ -152,6 +201,13 @@ else:
 
 findMatches = []
 findTypeMatches = {}
+findTypeLabels = []
+findTypeNames = []
+addTypeNames = []
+removeTypeNames = []
+findTypeIds = []
+addTypeIds = []
+removeTypeIds = []
 
 for clustername in clusternames:
     heliosCluster(clustername)
@@ -169,6 +225,18 @@ for clustername in clusternames:
         COHESITY_API['HEADER'].pop('x-cohesity-service-context', None)
 
     #Code starts here
+    loadAlertTypes()
+    addTypeNames, addTypeIds = resolveTypes(addTypes, '-addtype')
+    removeTypeNames, removeTypeIds = resolveTypes(removeTypes, '-removetype')
+    findTypeNames, findTypeIds = resolveTypes(findTypes, '-findtype')
+    if addTypeNames is None or removeTypeNames is None or findTypeNames is None:
+        continue
+    for n in findTypeNames:
+        if n not in findTypeLabels:
+            findTypeLabels.append(n)
+    if len(set(addTypeNames) & set(removeTypeNames)) > 0:
+        print('  the same alert cannot be used with both -addtype and -removetype: %s' % ', '.join(sorted(set(addTypeNames) & set(removeTypeNames))))
+        continue
     rules = api('get', 'alertNotificationRules') or []
 
     for rule in rules:
@@ -208,9 +276,13 @@ for clustername in clusternames:
             if isAllTypes(rule):
                 # rule is "All": replace it with the full catalog so the removal has something to remove from
                 print('  %s is set to All alert types, expanding to the full alert list before removing: %s' % (ruleName, ', '.join(removeTypeNames)))
-                print('  *** note: the built-in alert list does not include ProtectionGroupFailed, so it will not be selected on %s afterwards' % ruleName)
-                rule['alertTypeList'] = list(ALL_ALERT_TYPE_IDS)
-                rule['alertNames'] = list(ALL_ALERT_NAMES)
+                if len(liveTypeIds) > 0:
+                    rule['alertTypeList'] = list(liveTypeIds)
+                    rule['alertNames'] = list(liveTypeNames)
+                else:
+                    print('  *** note: the cluster alert list was unavailable and the built-in list does not include ProtectionGroupFailed, so it will not be selected on %s afterwards' % ruleName)
+                    rule['alertTypeList'] = list(ALL_ALERT_TYPE_IDS)
+                    rule['alertNames'] = list(ALL_ALERT_NAMES)
                 changed = True
             currentIds = rule.get('alertTypeList') or []
             currentNames = rule.get('alertNames') or []
@@ -282,8 +354,8 @@ if findEmail is not None:
     else:
         print('\n%s was not found on any alert notification rule' % findEmail)
 
-if len(findTypeNames) > 0:
-    for typeName in findTypeNames:
+if len(findTypes) > 0:
+    for typeName in findTypeLabels:
         matches = findTypeMatches.get(typeName, [])
         if len(matches) > 0:
             matchedClusters = sorted(set(m[0] for m in matches), key=str.lower)

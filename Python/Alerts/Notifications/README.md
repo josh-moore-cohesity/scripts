@@ -167,11 +167,12 @@ If neither is given, every cluster connected to Helios is used.
 * `-c` and `-cl` can be combined; the two lists are merged.
 * Each changed rule is saved with its own `PUT` call (single rule object as the body), not a single bulk `PUT` with the full rule array.
 * `-find` and `-findtype` only report; they change nothing unless you also pass an edit flag. When combined with an edit flag in the same run, the lookup sees each rule as it will be after the edits, so a rule that has the address or alert removed in that run will not be reported.
-* `-updatetypes`, `-addtype`, `-removetype` and `-findtype` use a hardcoded catalog of alert type ids/names captured from a live cluster - it will not include alert types added in a later cluster version.
-* The catalog intentionally leaves out `ProtectionGroupFailed`, so `-updatetypes` does not enable it and it cannot be used with `-addtype`, `-removetype` or `-findtype`.
+* `-updatetypes` uses a hardcoded catalog of alert type ids/names captured from a live cluster. `-addtype`, `-removetype` and `-findtype` use the catalog plus whatever the cluster reports.
+* The catalog intentionally leaves out `ProtectionGroupFailed`, so `-updatetypes` does not enable it.
 * If `-updatetypes` is combined with `-removetype`, the full catalog is applied first and the removal happens after.
-* A rule set to **All** alert types has no alert types listed. `-findtype` reports it as a match (tagged `[All alert types]`), `-removetype` expands it to the full alert list minus the alerts being removed, and `-addtype` leaves it alone (it already covers everything).
-* Because the expansion uses the built-in alert list, a rule converted from All by `-removetype` will no longer include `ProtectionGroupFailed` (or alert types newer than the list). The script prints a warning when this happens.
+* A rule set to **All** alert types has no alert types listed. `-findtype` reports it as a match (tagged `[All alert types]`), `-removetype` expands it to every alert type defined on the cluster minus the alerts being removed, and `-addtype` leaves it alone (it already covers everything).
+* For each cluster the script reads the full alert type list from the cluster (`GET /v2/alert-types`, falling back to `/public/alertTypes`). That list is what an All rule is expanded to, so it includes `ProtectionGroupFailed` and any alert types added in newer releases. It is also merged into the name/id lookup, so `-addtype`, `-removetype` and `-findtype` accept those alerts. If the cluster list can't be read, the built-in catalog is used and a warning is printed.
+* `-updatetypes` still uses the built-in catalog only, so it keeps leaving out `ProtectionGroupFailed`.
 * Try alert type changes on a single rule first (with `-rulename`) and check the result in Helios before running against every cluster.
 
 ## Download
