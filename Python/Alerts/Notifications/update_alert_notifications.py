@@ -98,6 +98,11 @@ if len(set(addTypeNames) & set(removeTypeNames)) > 0:
     print('the same alert cannot be used with both -addtype and -removetype: %s' % ', '.join(sorted(set(addTypeNames) & set(removeTypeNames))))
     exit(1)
 
+# a rule scoped to "All" alert types comes back with no alert types listed
+def isAllTypes(rule):
+    return len(rule.get('alertTypeList') or []) == 0 and len(rule.get('alertNames') or []) == 0
+
+
 # gather server list
 def gatherList(param=None, filename=None, name='items', required=True):
     items = []
@@ -184,7 +189,10 @@ for clustername in clusternames:
             rule['alertNames'] = ALL_ALERT_NAMES
             changed = True
 
-        if len(addTypeNames) > 0:
+        if len(addTypeNames) > 0 and isAllTypes(rule) and not updatetypes:
+            # adding to an empty list would narrow the rule from "All" to just these alerts
+            print('  %s is set to All alert types, nothing to add' % ruleName)
+        elif len(addTypeNames) > 0:
             currentIds = list(rule.get('alertTypeList') or [])
             currentNames = list(rule.get('alertNames') or [])
             newIds = [i for i in addTypeIds if i not in currentIds]
@@ -197,6 +205,13 @@ for clustername in clusternames:
                 changed = True
 
         if len(removeTypeNames) > 0:
+            if isAllTypes(rule):
+                # rule is "All": replace it with the full catalog so the removal has something to remove from
+                print('  %s is set to All alert types, expanding to the full alert list before removing: %s' % (ruleName, ', '.join(removeTypeNames)))
+                print('  *** note: the built-in alert list does not include ProtectionGroupFailed, so it will not be selected on %s afterwards' % ruleName)
+                rule['alertTypeList'] = list(ALL_ALERT_TYPE_IDS)
+                rule['alertNames'] = list(ALL_ALERT_NAMES)
+                changed = True
             currentIds = rule.get('alertTypeList') or []
             currentNames = rule.get('alertNames') or []
             keptIds = [i for i in currentIds if i not in removeTypeIds]
@@ -242,10 +257,11 @@ for clustername in clusternames:
         if len(findTypeNames) > 0:
             ruleIds = rule.get('alertTypeList') or []
             ruleAlertNames = rule.get('alertNames') or []
+            ruleIsAll = isAllTypes(rule)
             for typeName, typeId in zip(findTypeNames, findTypeIds):
-                if typeId in ruleIds or typeName in ruleAlertNames:
-                    findTypeMatches.setdefault(typeName, []).append([clustername, ruleName, ruleId])
-                    print('  [FOUND %s] %s (%s)' % (typeName, ruleName, ruleId))
+                if ruleIsAll or typeId in ruleIds or typeName in ruleAlertNames:
+                    findTypeMatches.setdefault(typeName, []).append([clustername, ruleName + (' [All alert types]' if ruleIsAll else ''), ruleId])
+                    print('  [FOUND %s] %s (%s)%s' % (typeName, ruleName, ruleId, ' - rule is set to All alert types' if ruleIsAll else ''))
 
         if changed:
             print('  updating rule %s %s' % (ruleName, ruleId))
