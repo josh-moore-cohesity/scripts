@@ -90,10 +90,16 @@ for user in usernames:
        issues.append("%s\n" % user)
        continue
 
+    #Users with no clusters assigned return None instead of an empty list
+    if idpuser.get('clusters') is None:
+        idpuser['clusters'] = []
+
     #Query Cluster Access
     if action == "query":
         if idpuser['clusters'] == ['-1:-1']:
             print("%s has all cluster access" % (user))
+        elif len(idpuser['clusters']) == 0:
+            print("%s has no cluster access" % (user))
         else:
             print("%s has access to:" % idpuser['name'])
             userclusters = idpuser['clusters']
