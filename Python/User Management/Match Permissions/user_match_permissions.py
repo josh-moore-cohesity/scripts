@@ -90,7 +90,8 @@ if matchidpuser is None:
 if preview is True:
     print('PREVIEW: no changes will be made\n')
 
-matchclusters = list(matchidpuser['clusters'])
+#Users with no clusters assigned return None instead of an empty list
+matchclusters = list(matchidpuser.get('clusters') or [])
 print('%s has access to: %s' % (matchidpuser['name'], ', '.join(clusterNames(matchclusters))))
 print('')
 
@@ -106,6 +107,9 @@ for user in tousers:
     if idpuser['sid'] == matchidpuser['sid']:
         print('%s is the match user, skipping' % idpuser['name'])
         continue
+
+    if idpuser.get('clusters') is None:
+        idpuser['clusters'] = []
 
     if set(idpuser['clusters']) == set(matchclusters):
         print('%s already matches' % idpuser['name'])
