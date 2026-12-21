@@ -37,7 +37,7 @@ def gatherList(param=None, filename=None, name='items', required=True):
         for item in param:
             items.append(item)
     if filename is not None:
-        f = open(filename, 'r')
+        f = open(filename, 'r', encoding='utf-8-sig')  # utf-8-sig strips a BOM from the first line
         items += [s.strip() for s in f.readlines() if s.strip() != '']
         f.close()
     if required is True and len(items) == 0:
@@ -80,15 +80,17 @@ for cluster in clusterinfo:
 #Get IDP(SSO) Users
 idpusers = api('get', 'idps/principals', mcmv2=True)
 idpusers = idpusers['principals']
+print('Found %s SSO principals in Helios' % len(idpusers))
+
+#Get Helios (non-SSO) Users
+heliosusers = api('get', 'users', mcm=True) or []
 
 issues = []
 
-for user in usernames:
-    idpuser = next((u for u in idpusers if u.get('name') == user), None)
-    if idpuser is None:
-       print("User %s not found" % user)
-       issues.append("%s\n" % user)
-       continue
+# process one account: an SSO principal (heliosuser is None) or a Helios local user
+# (idpuser is then a normalized copy: name, sid, clusters as 'id:incarnationId' strings)
+def processAccount(user, idpuser, heliosuser):
+    kind = 'Helios user' if heliosuser is not None else 'SSO'
 
     #Users with no clusters assigned return None instead of an empty list
     if idpuser.get('clusters') is None:
@@ -97,11 +99,11 @@ for user in usernames:
     #Query Cluster Access
     if action == "query":
         if idpuser['clusters'] == ['-1:-1']:
-            print("%s has all cluster access" % (user))
+            print("%s (%s) has all cluster access" % (user, kind))
         elif len(idpuser['clusters']) == 0:
-            print("%s has no cluster access" % (user))
+            print("%s (%s) has no cluster access" % (user, kind))
         else:
-            print("%s has access to:" % idpuser['name'])
+            print("%s (%s) has access to:" % (idpuser['name'], kind))
             userclusters = idpuser['clusters']
 
             for cluster in userclusters:
@@ -109,12 +111,12 @@ for user in usernames:
                 for record in clusterinfo:
                     if record['clusterId'] == int(clusterid):
                         print(record['clusterName'])
-        continue
+        return
 
     #Skip if adding "all" clusters and user already has "all" cluster access
     if idpuser['clusters'] == ['-1:-1'] and action == "add":
-        print("%s already has all cluster access" % idpuser['name'])
-        continue
+        print("%s (%s) already has all cluster access" % (idpuser['name'], kind))
+        return
 
     #Set user sid
     usersid = idpuser['sid']
@@ -161,7 +163,43 @@ for user in usernames:
                 idpuser['clusters'].remove('%s:%s' % (newclusterid, newclusterincid))    
 
     #API Call to update User
-    api('put', 'idps/principals/%s' % usersid, idpuser, mcmv2=True)
+    if heliosuser is not None:
+        heliosuser['clusterIdentifiers'] = [{'clusterId': int(c.split(':')[0]), 'clusterIncarnationId': int(c.split(':')[1])} for c in idpuser['clusters']]
+        api('put', 'users', heliosuser, mcm=True)
+    else:
+        api('put', 'idps/principals/%s' % usersid, idpuser, mcmv2=True)
+
+# look up each user: a person can have an SSO principal, a Helios (local) user, or both
+for user in usernames:
+    key = user.strip().lower()
+    # SSO principal: match case-insensitively on name
+    idpuser = next((u for u in idpusers if (u.get('name') or '').strip().lower() == key), None)
+    # Helios user: domain is 'Helios' (or 'LOCAL'), never an SSO domain; matched on username or username@domain
+    heliosuser = next((u for u in heliosusers if (u.get('domain') or '').lower() in ('helios', 'local') and key in (u['username'].lower(), ('%s@%s' % (u['username'], u['domain'])).lower())), None)
+
+    if idpuser is None and heliosuser is None:
+        print("User %s not found" % user)
+        if '@' not in user:
+            print("  note: '%s' has no '@' - usernames look like name@domain.com" % user)
+        # hint: show principals that share the same local part (before the @)
+        localpart = key.split('@')[0]
+        similar = [u.get('name') for u in idpusers if localpart and localpart in (u.get('name') or '').lower()]
+        if len(similar) > 0:
+            print("  similar principals: %s" % ', '.join(similar))
+        issues.append("%s\n" % user)
+        continue
+
+    if idpuser is not None:
+        processAccount(user, idpuser, None)
+
+    if heliosuser is not None:
+        # present cluster access in the same 'id:incarnationId' form used for SSO principals
+        normalized = {
+            'name': heliosuser['username'],
+            'sid': heliosuser['sid'],
+            'clusters': ['%s:%s' % (c.get('clusterId', -1), c.get('clusterIncarnationId', -1)) for c in (heliosuser.get('clusterIdentifiers') or [])]
+        }
+        processAccount(user, normalized, heliosuser)
 
 if len(issues) > 0:
     print("\nThe following users were not found:\n")

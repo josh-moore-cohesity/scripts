@@ -2,7 +2,7 @@
 
 Warning: this code is provided on a best effort basis and is not in any way officially supported or sanctioned by Cohesity. The code is intentionally kept simple to retain value as example code. The code in this repository is provided as-is and the author accepts no liability for damages resulting from its use.
 
-`update_helios_sso_user.py` adds clusters to, removes clusters from, or queries the cluster access of one or more Helios SSO (IdP) users. It reads the cluster list from the Helios `cluster-mgmt/info` API and the SSO users from `idps/principals`, changes the user's `clusters` list, and writes the user back with a PUT to `idps/principals/<sid>`. It connects to Helios through the [pyhesity](https://github.com/bseltz-cohesity/scripts/tree/master/python/pyhesity) REST API wrapper.
+`update_helios_sso_user.py` adds clusters to, removes clusters from, or queries the cluster access of one or more Helios SSO (IdP) users. It reads the cluster list from the Helios `cluster-mgmt/info` API and the SSO users from `idps/principals`, changes the user's `clusters` list, and writes the user back with a PUT to `idps/principals/<sid>`. Helios (non-SSO) users with the same name are updated too, through the `users` API. It connects to Helios through the [pyhesity](https://github.com/bseltz-cohesity/scripts/tree/master/python/pyhesity) REST API wrapper.
 
 ## Requirements
 
@@ -97,7 +97,8 @@ Each file has one entry per line. Blank lines are ignored. Files can be combined
 * **`all` clusters.** `-c all` (on its own) with `-a add` grants all-cluster access, which includes clusters added to Helios later. `-c all` with `-a remove` is refused with the message `Cannot Remove All Clusters from a user`. `all` is only recognised when it is the only cluster value.
 * **Removing from an all-cluster user.** If a user currently has all-cluster access and you remove one cluster, the user is converted to an explicit list of every cluster currently registered in Helios, minus the cluster you removed. Clusters registered later will no longer be included automatically.
 * **Adding to an all-cluster user.** A user who already has all-cluster access is skipped for `-a add` (`already has all cluster access`).
-* **Matching.** Cluster names are matched without regard to case. User names must match the Helios SSO user name exactly, including case. Users not found are listed at the end of the run.
+* **SSO and Helios users.** Each name is looked up as an SSO (IdP) principal and also as a Helios user (domain `Helios`, read from the Helios `users` API and written back with a PUT to `users`). If a person has both accounts (same email), both are queried or updated, and the output labels each one `(SSO)` or `(Helios user)`. Updating Helios users has not been verified against every Helios release; try `-a query` and a single test user first.
+* **Matching.** Cluster and user names are matched without regard to case, and leading/trailing spaces are ignored. Use the full user name, e.g. `name@company.com`. Users not found are listed at the end of the run, with a hint if the name has no `@` or if similar SSO principal names exist. Text files may be UTF-8 with or without a BOM.
 * **Updates are written for every found user.** For `add` and `remove`, the user record is sent to Helios with a PUT for each user found, even when no change was needed.
 * Removing the last remaining cluster from a user leaves an empty cluster list; this case has not been verified against Helios.
 * Query output lists only clusters that are currently registered in Helios.
