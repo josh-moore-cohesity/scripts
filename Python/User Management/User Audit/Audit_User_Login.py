@@ -117,7 +117,7 @@ clusters = clusters['cohesityClusters']
 # -clustersonly: print accessible clusters per user to screen and exit (no audit log, no output files)
 if clustersonly:
     for user in users:
-        clusteraccess = user.get('clusterIdentifiers', [])
+        clusteraccess = user.get('clusterIdentifiers') or []
         # clusterId of -1 means access to all clusters
         if any(c['clusterId'] == -1 for c in clusteraccess):
             accessibleclusters = [c['clusterName'] for c in clusters]
@@ -172,7 +172,7 @@ for user in users:
     logouts = [record for record in auditlog if record['username'] == username and record['domain'] == domain.lower() and record['action'] == 'Logout']
     loginrecords = [login for login in logins]
     logoutrecords = [logout for logout in logouts]
-    clusteraccess = [c for c in user.get('clusterIdentifiers', [])]
+    clusteraccess = [c for c in (user.get('clusterIdentifiers') or [])]
     totalclusters = len(clusters)
     if any(c['clusterId'] == -1 for c in clusteraccess):
         accessibleclustercount = len(clusters)

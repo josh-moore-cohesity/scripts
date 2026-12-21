@@ -79,7 +79,7 @@ if any(name.lower() == 'all' for name in findclusters):
     findclusters = list(dict.fromkeys(findclusters))
 
 def hasAccess(user, cluster):
-    clusteraccess = user.get('clusterIdentifiers', [])
+    clusteraccess = user.get('clusterIdentifiers') or []
     # clusterId of -1 means access to all clusters
     return any(c['clusterId'] in (-1, cluster['clusterId']) for c in clusteraccess)
 
