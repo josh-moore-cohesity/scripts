@@ -151,17 +151,12 @@ else:
 auditlog = (auditlog['auditLogs'])
 auditlog = [a for a in auditlog if a['sourceType'] == 'helios']
 
-print(len(auditlog), "total records")
-
-#report oldest record
-if not filteruser:
-    oldestrecord =  auditlog[-1]
-    print(oldestrecord)
-    oldestdatestamp = usecsToDate(oldestrecord['timestampUsecs'])
-    print("Oldest record is", oldestdatestamp)
+print('\nAudit log: %s login/logout records (looking back %s days)' % (len(auditlog), days if days else 365))
+if len(auditlog) > 0:
+    print('Oldest record: %s' % usecsToDate(auditlog[-1]['timestampUsecs']))
 
 #get user info
-print("Username,Domain,Last Login,Last Logout,Role,Total Clusters,Accessible Clusters")
+screenrows = []
 for user in users:
     username = user['username']
     accesibleclusters = []
@@ -200,17 +195,49 @@ for user in users:
     if len(logouts) == 0:
         lastlogout = "NA"
     
-    print('%s,%s,%s,%s,%s,%s,%s' %(username,domain,lastlogin,lastlogout,role,totalclusters,accessibleclustercount))
-    if filteruser:
-        print('\nClusters accessible to %s (%s):' % (username, domain))
-        for clustername in sorted(clusterlist, key=str.lower):
-            print('  %s' % clustername)
-        print('')
+    screenrows.append((username, domain, str(lastlogin), str(lastlogout), role, '%s/%s' % (accessibleclustercount, totalclusters), clusterlist))
 
     report.append(str('%s,%s,%s,%s,%s,%s,%s,%s' %(username,domain,lastlogin,lastlogout,role,totalclusters,accessibleclustercount, accesibleclusters)))
     htmldata.append({'username': username, 'domain': domain, 'lastLogin': str(lastlogin), 'lastLogout': str(lastlogout), 'role': role, 'totalClusters': totalclusters, 'clusters': sorted(clusterlist, key=str.lower)})
 
-#write results to file        
+#print aligned table to screen (full detail incl. cluster names is in the csv)
+def clip(text, width):
+    return text if len(text) <= width else text[:width - 3] + '...'
+
+screenrows.sort(key=lambda r: (r[0].lower(), r[1].lower()))
+import shutil
+headers = ('Username', 'Domain', 'Last Login', 'Last Logout', 'Clusters', 'Role')
+# dates trimmed to minutes; Role is last so it can take whatever width is left
+tablerows = [(r[0], r[1], r[2][:16], r[3][:16], r[5], r[4]) for r in screenrows]
+widths = [max(len(h), *(len(r[i]) for r in tablerows)) for i, h in enumerate(headers)]
+
+# fit to terminal width: shrink Username/Domain if needed so Role keeps at least 12 chars
+avail = shutil.get_terminal_size((120, 20)).columns - 1
+minrole = 12
+excess = sum(widths[:5]) + 2 * 5 + minrole - avail
+for col, minwidth in ((0, 20), (1, 8)):
+    cut = min(max(excess, 0), widths[col] - minwidth)
+    widths[col] -= cut
+    excess -= cut
+widths[5] = max(min(widths[5], avail - sum(widths[:5]) - 2 * 5), 6)
+tablerows = [tuple(clip(c, widths[i]) for i, c in enumerate(r)) for r in tablerows]
+print('')
+print('  '.join(h.ljust(widths[i]) for i, h in enumerate(headers)))
+print('  '.join('-' * w for w in widths))
+for r in tablerows:
+    print('  '.join(c.ljust(widths[i]) for i, c in enumerate(r)))
+
+neverlogin = len([r for r in screenrows if r[2] == 'NA'])
+print('\n%s users, %s with no login in the audit window' % (len(screenrows), neverlogin))
+
+# single/multiple user lookups: list accessible clusters per user
+if filteruser:
+    for r in screenrows:
+        print('\nClusters accessible to %s (%s):' % (r[0], r[1]))
+        for clustername in sorted(r[6], key=str.lower):
+            print('  %s' % clustername)
+
+#write results to file
 for item in sorted(report):
     f.write('%s\n' % item)
 
