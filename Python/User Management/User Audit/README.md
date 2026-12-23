@@ -27,6 +27,25 @@ Queries all Helios users and the Helios audit log (login/logout events, up to 36
 python Audit_User_Login.py -i -y 7
 ```
 
+Example output:
+
+```
+3 users
+
+Audit log: 42 login/logout records (looking back 7 days)
+Oldest record: 2026-12-15 20:11:35
+
+Username              Domain         Last Login        Last Logout       Clusters  Role
+--------------------  -------------  ----------------  ----------------  --------  ------------------------
+adavis@mydomain.net   mydomain.net   2026-12-20 09:41  2026-12-20 09:58  100/100   ADMIN_ALL_CLUSTERS
+jsmith@mydomain.net   mydomain.net   2026-12-21 14:02  2026-12-21 14:30  3/100     VIEWER_APP_1234
+tjones@mydomain.net   Helios         NA                NA                3/100     ADMIN_APP_5678
+
+3 users, 1 with no login in the audit window
+```
+
+The on-screen table is sorted by username and sized to fit the terminal width: if the window is narrow, long usernames, domains and roles are shortened with `...` (the CSV always contains the full values). Last login/logout are shown to the minute on screen; the CSV includes seconds.
+
 ### Specific Users
 
 Use `-user` and/or `-userlist` to limit the report to specific users and print the list of clusters each user has access to. The name is matched case-insensitively against `username` or `username@domain`. The CSV then contains only those users' rows. A name that matches no user is reported and skipped; the script exits with an error only if none match.
