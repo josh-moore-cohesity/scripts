@@ -140,7 +140,7 @@ The name is matched case-insensitively against `username` or `username@domain`. 
 ### Users With Access to a Cluster
 
 ```
-python get_users_cluster_access.py -mcm -cluster coh-p-atl-az1-cl4
+python get_users_cluster_access.py -mcm -cluster cluster1
 python get_users_cluster_access.py -mcm -cluster cluster1,cluster2
 python get_users_cluster_access.py -mcm -clusterlist clusters.txt
 python get_users_cluster_access.py -mcm -c all
@@ -149,7 +149,7 @@ python get_users_cluster_access.py -mcm -c all
 Example output:
 
 ```
-Cluster coh-p-atl-az1-cl4 has 12/85 users with access
+Cluster cluster1 has 12/85 users with access
 
   jsmith (mydomain.net)  Admin
   jdoe (mydomain.net)    Operations, View
